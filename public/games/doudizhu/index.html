@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>斗地主 · 雅弈游艺厅</title>
+  <meta name="description" content="免注册网页版经典三人斗地主，纯免费欢乐分制，支持六位房号好友开黑、AI 机器人补位、智能提示与炸弹王炸春天倍数结算。" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%231e5f45'/%3E%3Ctext x='32' y='44' text-anchor='middle' font-size='34' font-family='serif' font-weight='bold' fill='%23f6dc99'%3E%E7%89%8C%3C/text%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;600;700&family=Noto+Serif+SC:wght@600;700;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/css/ddz.css" />
+</head>
+<body>
+  <div class="ddz-shell">
+    <!-- Header -->
+    <header class="ddz-header">
+      <div class="header-left">
+        <a id="link-back-hall" href="/" class="icon-text-btn" title="返回游戏大厅">
+          <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
+          <span>游戏大厅</span>
+        </a>
+        <button type="button" id="btn-back-lobby" class="icon-text-btn hidden">
+          <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
+          <span>牌桌大厅</span>
+        </button>
+        <div class="ddz-brand">
+          <span class="seal-mark">牌</span>
+          <span class="ddz-brand-name">斗地主</span>
+        </div>
+      </div>
+
+      <div id="room-header-info" class="header-center hidden">
+        <div class="room-code-pill">
+          <span class="room-label">房号</span>
+          <strong id="header-room-code">------</strong>
+          <button type="button" id="btn-copy-code" class="mini-btn">复制</button>
+          <button type="button" id="btn-copy-link" class="mini-btn mini-accent">邀友</button>
+        </div>
+        <span id="header-rule-tag" class="meta-tag">底分 10 · 不限封顶</span>
+      </div>
+
+      <div class="header-right">
+        <span id="conn-indicator" class="conn-pill hidden">
+          <span class="conn-dot"></span>
+          <span id="conn-text">已连接</span>
+        </span>
+        <button type="button" id="btn-rules" class="icon-btn" title="规则说明" aria-label="规则说明">?</button>
+        <button type="button" id="btn-sound" class="icon-btn" title="音效开关" aria-label="音效开关">音</button>
+      </div>
+    </header>
+
+    <!-- LOBBY -->
+    <main id="ddz-lobby-view" class="ddz-lobby">
+      <div class="ddz-lobby-grid">
+        <section class="lobby-hero">
+          <h1 class="hero-title">经典三人<br />斗地主</h1>
+          <p class="hero-sub">纯免费欢乐分娱乐制，免注册凭六位房号开黑，人数不足可一键由 AI 牌友补位并配合出牌。</p>
+          <div id="hero-card-fan" class="hero-card-fan" aria-hidden="true"></div>
+          <ul class="hero-points">
+            <li><span class="dot"></span>叫分抢庄（1/2/3 分），支持顺子、连对、飞机、四带二全牌型</li>
+            <li><span class="dot"></span>内置智能提示与滑动选牌，炸弹、王炸、春天/反春自动翻倍</li>
+            <li><span class="dot"></span>仅限免费娱乐欢乐分，低于 200 分可随时免费补充</li>
+          </ul>
+        </section>
+
+        <section class="lobby-card">
+          <div id="invite-banner" class="invite-banner hidden">
+            <div>
+              <div class="invite-eyebrow">受邀加入斗地主房</div>
+              <strong id="invite-room-code">------</strong>
+              <span id="invite-room-meta" class="invite-meta"></span>
+            </div>
+            <button type="button" id="btn-invite-dismiss" class="link-btn">取消</button>
+          </div>
+
+          <div class="form-group">
+            <label for="input-nickname">牌桌昵称</label>
+            <div class="row-gap">
+              <input id="input-nickname" type="text" maxlength="16" placeholder="输入昵称" autocomplete="off" />
+              <button type="button" id="btn-random-name" class="btn btn-soft">换一个</button>
+            </div>
+          </div>
+
+          <div class="form-row-two">
+            <div class="form-group">
+              <span class="field-label">底分欢乐分</span>
+              <div class="segmented" role="group" aria-label="底分欢乐分">
+                <button type="button" class="seg-btn active" data-ante="10">10</button>
+                <button type="button" class="seg-btn" data-ante="20">20</button>
+                <button type="button" class="seg-btn" data-ante="50">50</button>
+              </div>
+            </div>
+            <div class="form-group">
+              <span class="field-label">封顶倍数</span>
+              <div class="segmented" role="group" aria-label="封顶倍数">
+                <button type="button" class="seg-btn active" data-multi="0">不限</button>
+                <button type="button" class="seg-btn" data-multi="64">64倍</button>
+                <button type="button" class="seg-btn" data-multi="128">128倍</button>
+              </div>
+            </div>
+          </div>
+
+          <button type="button" id="btn-solo-start" class="btn btn-jade btn-block">单人开局（2 个 AI 补位）</button>
+          <button type="button" id="btn-create-room" class="btn btn-gold btn-block">创建好友房（支持 AI 补位）</button>
+
+          <div class="divider"><span>或凭房号入座</span></div>
+
+          <div class="form-group">
+            <div class="row-gap">
+              <input id="input-room-code" class="room-input" type="text" maxlength="40" placeholder="输入六位房号" spellcheck="false" autocomplete="off" />
+              <button type="button" id="btn-join-room" class="btn btn-ink">入座</button>
+            </div>
+            <p id="join-hint" class="field-hint"></p>
+          </div>
+        </section>
+      </div>
+    </main>
+
+    <!-- TABLE VIEW -->
+    <main id="ddz-table-view" class="ddz-table-view hidden">
+      <div class="table-layout">
+        <section class="felt-stage" aria-label="斗地主牌桌">
+          <div class="felt-table" id="felt-table">
+            <!-- Top Center: Bottom 3 Cards & Multiplier Hub -->
+            <div class="table-top-bar">
+              <div class="bottom-cards-wrap">
+                <span class="mini-label">底牌</span>
+                <div id="bottom-cards" class="bottom-cards"></div>
+              </div>
+              <div class="multi-hub">
+                <span id="hub-hand">第 1 局</span>
+                <span class="sep">·</span>
+                <span>底分 <strong id="hub-ante">10</strong></span>
+                <span class="sep">·</span>
+                <span class="multi-pill">×<strong id="hub-multi">1</strong> 倍</span>
+              </div>
+            </div>
+
+            <!-- Middle Row: Left & Right Opponents -->
+            <div class="opponents-row">
+              <div class="opp-column opp-left" id="opp-left"></div>
+              <div class="fx-center" id="fx-center" aria-live="polite"></div>
+              <div class="opp-column opp-right" id="opp-right"></div>
+            </div>
+
+            <!-- Self Played Cards + Actions + Hand Fan -->
+            <div class="my-zone">
+              <div id="my-played-zone" class="played-zone my-played"></div>
+
+              <div class="action-row">
+                <div id="action-bar" class="action-bar"></div>
+                <span id="selection-hint" class="selection-hint"></span>
+              </div>
+
+              <div id="my-hand-row" class="my-hand-row" role="group" aria-label="我的手牌"></div>
+
+              <div class="my-meta-pill" id="my-meta-pill"></div>
+            </div>
+
+            <!-- Waiting Overlay -->
+            <div id="waiting-overlay" class="table-overlay hidden">
+              <h2 class="overlay-title">等待牌友入桌</h2>
+              <p class="overlay-sub">房号 <strong id="waiting-code">------</strong> · 当前 <span id="waiting-count">1</span>/3 人</p>
+              <div class="overlay-actions">
+                <button type="button" id="btn-wait-copy" class="btn btn-soft">复制邀请链接</button>
+                <button type="button" id="btn-fill-bots" class="btn btn-jade">AI 补位立即开局</button>
+                <button type="button" id="btn-start-now" class="btn btn-gold hidden">直接开始</button>
+              </div>
+            </div>
+
+            <!-- Hand End Banner Overlay -->
+            <div id="result-banner" class="result-banner hidden">
+              <div id="result-title" class="result-title"></div>
+              <div id="result-breakdown" class="result-breakdown"></div>
+              <div id="result-scores" class="result-scores"></div>
+              <div class="result-actions">
+                <button type="button" id="btn-next-hand" class="btn btn-gold">开始下一局</button>
+                <button type="button" id="btn-topup-banner" class="btn btn-soft hidden">补充 1000 欢乐分</button>
+              </div>
+            </div>
+
+            <!-- Spectator Bar -->
+            <div id="spectator-bar" class="spectator-bar hidden">
+              <span>观战中</span>
+              <button type="button" id="btn-take-bot" class="mini-btn mini-accent hidden">接管 AI 座位</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- Right Sidebar -->
+        <aside class="ddz-side">
+          <div class="side-card">
+            <div class="side-head">
+              <span>牌桌战况</span>
+              <button type="button" id="btn-topup" class="mini-btn hidden">补充欢乐分</button>
+            </div>
+            <div id="players-summary" class="players-summary"></div>
+          </div>
+
+          <div class="side-card chat-card">
+            <div class="side-head"><span>牌桌动态</span></div>
+            <div id="chat-messages" class="chat-messages" role="log" aria-live="polite"></div>
+            <div class="quick-phrases" id="quick-phrases">
+              <button type="button" class="phrase-chip" data-phrase="快点儿啊，等得花儿都谢了">催牌</button>
+              <button type="button" class="phrase-chip" data-phrase="这牌炸裂！">这牌炸裂</button>
+              <button type="button" class="phrase-chip" data-phrase="队友配合一下">配合一下</button>
+              <button type="button" class="phrase-chip" data-phrase="承让了">承让了</button>
+            </div>
+            <form id="chat-form" class="chat-form">
+              <input id="input-chat" type="text" maxlength="100" placeholder="说点什么…" autocomplete="off" />
+              <button type="submit" class="btn btn-ink btn-sm">发</button>
+            </form>
+          </div>
+        </aside>
+      </div>
+    </main>
+
+    <!-- Rules Modal -->
+    <div id="rules-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="rules-title">
+      <div class="modal-card">
+        <div class="modal-header">
+          <h2 id="rules-title">斗地主规则说明</h2>
+          <button type="button" id="btn-close-rules" class="icon-btn" aria-label="关闭">✕</button>
+        </div>
+        <div class="modal-body rules-text">
+          <h3>基本流程</h3>
+          <p>一副 54 张牌（含大小王），每人发 17 张，留 3 张底牌。轮流<strong>叫分（1/2/3 分或不叫）</strong>，最高分者成为地主并收入 3 张底牌率先出牌；两位农民联手合作，任意一方先出完即获胜。</p>
+          <h3>常见牌型</h3>
+          <ul>
+            <li><strong>王炸（火箭）</strong>：大王 + 小王，最大牌型，可压制一切。</li>
+            <li><strong>炸弹</strong>：四张同点牌，大于除王炸与更大炸弹外的一切牌型。</li>
+            <li><strong>常规牌型</strong>：单张、对子、三不带、三带一、三带二、顺子（5 张起，不含 2 和王）、连对（3 对起）、飞机（不带/带单/带对）、四带二单、四带两对。</li>
+          </ul>
+          <h3>倍数与结算</h3>
+          <p>基础倍数等于地主叫分（1/2/3），每打出一个<strong>炸弹或王炸 ×2</strong>，达成<strong>春天</strong>（地主胜且两农民一牌未出）或<strong>反春</strong>（农民胜且地主仅出过一手）再 <strong>×2</strong>。本游戏仅使用<strong>免费虚拟欢乐分</strong>供好友娱乐消遣。</p>
+          <h3>选牌小技巧</h3>
+          <p>支持点击单张选牌，也可在手牌上<strong>按住拖动扫选</strong>连续多张牌；点击「提示」可自动循环切换合法出牌组合。</p>
+        </div>
+      </div>
+    </div>
+
+    <div id="toast-container" class="toast-container" aria-live="assertive"></div>
+  </div>
+
+  <script type="module" src="/js/ddz-app.js"></script>
+</body>
+</html>

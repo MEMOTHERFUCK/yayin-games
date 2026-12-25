@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>你画我猜 · 雅弈游艺厅</title>
+  <meta name="description" content="免注册多人联机你画我猜游戏，支持 2–8 人房号约战、实时笔触同步、渐进线索提示、防剧透猜词与自由画板练习。" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%23c2592c'/%3E%3Ctext x='32' y='44' text-anchor='middle' font-size='34' font-family='serif' font-weight='bold' fill='%23fffaf4'%3E%E7%94%BB%3C/text%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;600;700&family=Noto+Serif+SC:wght@600;700;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/css/draw.css" />
+</head>
+<body>
+  <div class="dg-shell">
+    <!-- Top Header -->
+    <header class="dg-header">
+      <div class="header-left">
+        <a id="link-back-hall" href="/" class="icon-text-btn" title="返回游戏大厅">
+          <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
+          <span>游戏大厅</span>
+        </a>
+        <button type="button" id="btn-back-lobby" class="icon-text-btn hidden">
+          <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
+          <span>画室大厅</span>
+        </button>
+        <div class="dg-brand">
+          <span class="seal-mark">画</span>
+          <span class="dg-brand-name">你画我猜</span>
+        </div>
+      </div>
+
+      <div id="room-header-info" class="header-center hidden">
+        <div class="room-code-pill">
+          <span class="room-label">房号</span>
+          <strong id="header-room-code">------</strong>
+          <button type="button" id="btn-copy-code" class="mini-btn">复制</button>
+          <button type="button" id="btn-copy-link" class="mini-btn mini-accent">邀友</button>
+        </div>
+        <span id="header-round-tag" class="meta-tag">第 1 / 2 轮</span>
+      </div>
+
+      <div class="header-right">
+        <span id="conn-indicator" class="conn-pill hidden">
+          <span class="conn-dot"></span>
+          <span id="conn-text">已连接</span>
+        </span>
+        <button type="button" id="btn-rules" class="icon-btn" title="规则说明" aria-label="规则说明">?</button>
+        <button type="button" id="btn-sound" class="icon-btn" title="音效开关" aria-label="音效开关">音</button>
+      </div>
+    </header>
+
+    <!-- LOBBY VIEW -->
+    <main id="dg-lobby-view" class="dg-lobby">
+      <div class="dg-lobby-grid">
+        <section class="lobby-hero">
+          <h1 class="hero-title">妙笔生花<br />灵犀一点</h1>
+          <p class="hero-sub">2–8 人好友房号同玩。轮流执笔作画，在倒计时与线索提示中抢先猜出答案。</p>
+
+          <div class="sketch-showcase" aria-hidden="true">
+            <svg viewBox="0 0 360 190" xmlns="http://www.w3.org/2000/svg">
+              <rect width="360" height="190" rx="12" fill="#fffdf8" stroke="#d5c6ae" stroke-width="2"/>
+              <path d="M58 145 Q115 70 185 110 T305 62" fill="none" stroke="#c2592c" stroke-width="5" stroke-linecap="round"/>
+              <circle cx="98" cy="74" r="22" fill="#f0c857" opacity="0.88"/>
+              <path d="M84 148 C96 122, 128 118, 146 140 C162 124, 194 128, 206 150" fill="none" stroke="#2c7a56" stroke-width="4" stroke-linecap="round"/>
+              <g transform="translate(262,48) rotate(-28)">
+                <rect x="0" y="0" width="52" height="12" rx="4" fill="#d98a1c"/>
+                <polygon points="0,0 -14,6 0,12" fill="#f2d5a7"/>
+                <polygon points="-9,4 -14,6 -9,8" fill="#1e1c1a"/>
+                <rect x="44" y="0" width="12" height="12" rx="3" fill="#d9758d"/>
+              </g>
+              <text x="180" y="172" text-anchor="middle" font-size="13" fill="#8a7f70" font-family="sans-serif">暖宣画板 · 笔触实时同步 · 支持保存画作</text>
+            </svg>
+          </div>
+
+          <ul class="hero-points">
+            <li><span class="dot"></span>内置 120+ 精选可画词库，涵盖动植物、美食、日常、景点与成语</li>
+            <li><span class="dot"></span>半程线索提示与首字揭示，防剧透计分系统</li>
+            <li><span class="dot"></span>支持手机触控与电脑鼠标，随时切换自由画板涂鸦</li>
+          </ul>
+        </section>
+
+        <section class="lobby-card">
+          <div id="invite-banner" class="invite-banner hidden">
+            <div>
+              <div class="invite-eyebrow">受邀加入画室</div>
+              <strong id="invite-room-code">------</strong>
+              <span id="invite-room-meta" class="invite-meta"></span>
+            </div>
+            <button type="button" id="btn-invite-dismiss" class="link-btn">取消</button>
+          </div>
+
+          <div class="form-group">
+            <label for="input-nickname">画室昵称</label>
+            <div class="row-gap">
+              <input id="input-nickname" type="text" maxlength="16" placeholder="输入昵称" autocomplete="off" />
+              <button type="button" id="btn-random-name" class="btn btn-soft">换一个</button>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="select-category">词库分类</label>
+            <select id="select-category" class="dg-select">
+              <option value="all">全部混合（120+ 词）</option>
+              <option value="animal">动物植物</option>
+              <option value="food">美食饮品</option>
+              <option value="item">日常物品</option>
+              <option value="nature">自然景点</option>
+              <option value="idiom">成语故事</option>
+            </select>
+          </div>
+
+          <div class="form-row-two">
+            <div class="form-group">
+              <span class="field-label">作画时长</span>
+              <div class="segmented" role="group" aria-label="作画时长">
+                <button type="button" class="seg-btn" data-time="45">45s</button>
+                <button type="button" class="seg-btn active" data-time="60">60s</button>
+                <button type="button" class="seg-btn" data-time="90">90s</button>
+              </div>
+            </div>
+            <div class="form-group">
+              <span class="field-label">总轮数</span>
+              <div class="segmented" role="group" aria-label="总轮数">
+                <button type="button" class="seg-btn" data-rounds="1">1轮</button>
+                <button type="button" class="seg-btn active" data-rounds="2">2轮</button>
+                <button type="button" class="seg-btn" data-rounds="3">3轮</button>
+              </div>
+            </div>
+          </div>
+
+          <button type="button" id="btn-create-room" class="btn btn-primary btn-block">创建好友画室（2–8 人）</button>
+          <button type="button" id="btn-free-draw" class="btn btn-soft btn-block">自由画板练习（单人涂鸦）</button>
+
+          <div class="divider"><span>或凭房号加入</span></div>
+
+          <div class="form-group">
+            <div class="row-gap">
+              <input id="input-room-code" class="room-input" type="text" maxlength="40" placeholder="输入六位房号" spellcheck="false" autocomplete="off" />
+              <button type="button" id="btn-join-room" class="btn btn-ink">进入画室</button>
+            </div>
+            <p id="join-hint" class="field-hint"></p>
+          </div>
+        </section>
+      </div>
+    </main>
+
+    <!-- STUDIO / GAME VIEW -->
+    <main id="dg-studio-view" class="dg-studio hidden">
+      <div class="studio-layout">
+        <!-- Left Players Column (Hidden in free draw mode) -->
+        <aside id="players-panel" class="players-panel" aria-label="玩家积分榜">
+          <div class="panel-head">
+            <span>画室成员</span>
+            <span id="player-count-label" class="panel-sub">0 人</span>
+          </div>
+          <div id="players-list" class="players-list"></div>
+          <button type="button" id="btn-start-game" class="btn btn-primary btn-block hidden">开始游戏</button>
+          <p id="waiting-hint" class="waiting-hint hidden">至少需要 2 名玩家即可开始</p>
+        </aside>
+
+        <!-- Center Easel Canvas Column -->
+        <section class="easel-column" aria-label="画板区域">
+          <!-- Top Prompt / Timer Strip -->
+          <div class="prompt-strip" id="prompt-strip">
+            <div class="prompt-left">
+              <span id="phase-badge" class="phase-badge">等待开始</span>
+              <span id="prompt-text" class="prompt-text">邀好友凭房号入座</span>
+              <span id="prompt-hint" class="prompt-hint hidden"></span>
+            </div>
+            <div class="prompt-right">
+              <span id="timer-badge" class="timer-badge">--</span>
+            </div>
+          </div>
+
+          <!-- Canvas Frame -->
+          <div class="canvas-easel">
+            <canvas id="draw-canvas" width="800" height="520"></canvas>
+
+            <!-- Word Picker Overlay (Drawer during choosing phase) -->
+            <div id="word-picker-overlay" class="canvas-overlay hidden">
+              <h2 class="overlay-title">请选择你要画的词</h2>
+              <p class="overlay-sub">倒计时结束后将自动为你选择第一个词</p>
+              <div id="word-choices-row" class="word-choices-row"></div>
+              <button type="button" id="btn-reroll-words" class="btn btn-soft">换一批词（限 1 次）</button>
+            </div>
+
+            <!-- Turn Waiting Overlay (Guessers during choosing phase) -->
+            <div id="choosing-wait-overlay" class="canvas-overlay hidden">
+              <h2 id="choosing-wait-title" class="overlay-title">画手正在选题…</h2>
+              <p class="overlay-sub">马上开始作画，准备好抢先猜词！</p>
+            </div>
+
+            <!-- Turn Reveal Overlay -->
+            <div id="turn-end-overlay" class="canvas-overlay hidden">
+              <div class="reveal-eyebrow">本轮答案揭晓</div>
+              <div id="reveal-word" class="reveal-word">--</div>
+              <p id="reveal-clue" class="overlay-sub"></p>
+              <button type="button" id="btn-skip-reveal" class="btn btn-primary hidden">下一位画手 →</button>
+            </div>
+
+            <!-- Final Podium Overlay -->
+            <div id="podium-overlay" class="canvas-overlay hidden">
+              <h2 class="overlay-title">画局结束 · 总分榜</h2>
+              <div id="podium-list" class="podium-list"></div>
+              <div class="overlay-actions">
+                <button type="button" id="btn-play-again" class="btn btn-primary">再来一局</button>
+                <button type="button" id="btn-save-png-end" class="btn btn-soft">保存最后画作</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Drawing Toolbar -->
+          <div id="draw-toolbar" class="draw-toolbar">
+            <div class="palette-row" id="palette-row" role="group" aria-label="画笔颜色"></div>
+            <div class="tool-divider"></div>
+            <div class="size-row" id="size-row" role="group" aria-label="画笔粗细">
+              <button type="button" class="size-btn" data-size="3" title="细"><span style="width:6px;height:6px;"></span></button>
+              <button type="button" class="size-btn active" data-size="7" title="中"><span style="width:11px;height:11px;"></span></button>
+              <button type="button" class="size-btn" data-size="14" title="粗"><span style="width:17px;height:17px;"></span></button>
+              <button type="button" class="size-btn" data-size="24" title="特粗"><span style="width:22px;height:22px;"></span></button>
+            </div>
+            <div class="tool-divider"></div>
+            <div class="action-tools">
+              <button type="button" id="btn-tool-eraser" class="tool-chip" title="橡皮擦">橡皮</button>
+              <button type="button" id="btn-tool-undo" class="tool-chip" title="撤销上一笔">撤销</button>
+              <button type="button" id="btn-tool-clear" class="tool-chip" title="清空画板">清空</button>
+              <button type="button" id="btn-tool-save" class="tool-chip" title="下载画作 PNG">存图</button>
+            </div>
+          </div>
+          <p id="viewer-toolbar-tip" class="viewer-tip hidden">正在观画中，请在右侧聊天区输入猜测答案！</p>
+        </section>
+
+        <!-- Right Guess & Chat Panel (Hidden in free draw mode) -->
+        <aside id="chat-panel" class="chat-panel" aria-label="猜词与聊天">
+          <div class="panel-head">
+            <span>猜词 / 聊天</span>
+            <span id="guess-hint-tag" class="panel-sub">防剧透保护</span>
+          </div>
+          <div id="chat-messages" class="chat-messages" role="log" aria-live="polite"></div>
+          <form id="chat-form" class="chat-form">
+            <input id="input-chat" type="text" maxlength="80" placeholder="输入猜测或聊天内容…" autocomplete="off" />
+            <button type="submit" class="btn btn-primary btn-sm">发送</button>
+          </form>
+        </aside>
+      </div>
+    </main>
+
+    <!-- Rules Modal -->
+    <div id="rules-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="rules-title">
+      <div class="modal-card">
+        <div class="modal-header">
+          <h2 id="rules-title">你画我猜规则</h2>
+          <button type="button" id="btn-close-rules" class="icon-btn" aria-label="关闭">✕</button>
+        </div>
+        <div class="modal-body rules-text">
+          <h3>轮流作画与抢答</h3>
+          <p>支持 <strong>2–8 人</strong> 凭房号加入同一画室。每回合由一名玩家担任画手，从 3 个候选词中选择 1 个（15 秒未选自动定词）在画板上作画。</p>
+          <h3>渐进提示与计分</h3>
+          <ul>
+            <li>开画时显示<strong>字数与分类</strong>；过半时自动揭示<strong>线索提示</strong>；最后 15 秒揭示<strong>首字</strong>。</li>
+            <li>越快猜对得分越高（<code>5–12 分</code>）；每有一名玩家猜对，画手同步获得 <code>+3 分</code>。</li>
+            <li>相差一字或包含关键词时会私下提示「很接近了！」，不影响其他玩家。</li>
+          </ul>
+          <h3>防剧透机制</h3>
+          <p>猜对者的答案不会在聊天区公开显示；画手及已猜对者在聊天区误发答案时会被自动拦截提醒。</p>
+        </div>
+      </div>
+    </div>
+
+    <div id="toast-container" class="toast-container" aria-live="assertive"></div>
+  </div>
+
+  <script type="module" src="/js/draw-app.js"></script>
+</body>
+</html>

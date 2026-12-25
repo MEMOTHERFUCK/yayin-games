@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>推倒胡麻将 · 雅弈游艺厅</title>
+  <meta name="description" content="免注册网页版推倒胡麻将，支持好友房号四人联机与智能 AI 机器人自动补位，内置听牌提示与清晰番型结算。" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%2324684b'/%3E%3Ctext x='32' y='44' text-anchor='middle' font-size='34' font-family='serif' font-weight='bold' fill='%23fffaf4'%3E%E9%BA%BB%3C/text%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;600;700&family=Noto+Serif+SC:wght@600;700;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/css/mahjong.css" />
+</head>
+<body>
+  <div class="mj-shell">
+    <!-- Top Header -->
+    <header class="mj-header">
+      <div class="header-left">
+        <a id="link-back-hall" href="/" class="icon-text-btn" title="返回游戏大厅">
+          <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
+          <span>游戏大厅</span>
+        </a>
+        <button type="button" id="btn-back-mj-lobby" class="icon-text-btn hidden">
+          <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
+          <span>麻将大厅</span>
+        </button>
+        <div class="mj-brand">
+          <span class="seal-mark">雀</span>
+          <span class="mj-brand-name">推倒胡麻将</span>
+        </div>
+      </div>
+
+      <div id="room-header-info" class="header-center hidden">
+        <div class="room-code-pill">
+          <span class="room-label">房号</span>
+          <strong id="header-room-code">------</strong>
+          <button type="button" id="btn-copy-code" class="mini-btn">复制</button>
+          <button type="button" id="btn-copy-link" class="mini-btn mini-accent">邀友</button>
+        </div>
+        <span class="meta-tag" id="header-rule-tag">136张 · 可点炮</span>
+        <span class="meta-tag hidden" id="header-spec-tag">0 观战</span>
+      </div>
+
+      <div class="header-right">
+        <span id="conn-indicator" class="conn-pill hidden">
+          <span class="conn-dot"></span>
+          <span id="conn-text">已连接</span>
+        </span>
+        <button type="button" id="btn-rules" class="icon-btn" title="规则说明" aria-label="规则说明">?</button>
+        <button type="button" id="btn-sound" class="icon-btn" title="音效开关" aria-label="音效开关">
+          <span id="sound-label">音</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- LOBBY VIEW -->
+    <main id="mj-lobby-view" class="mj-lobby">
+      <div class="mj-lobby-grid">
+        <section class="lobby-hero">
+          <h1 class="hero-title">推倒胡<br />随手成局</h1>
+          <p class="hero-sub">支持四人房号联机与智能 AI 机器人自动补位。人少不用等，一人也能立刻开打。</p>
+          <div class="hero-tile-fan" id="hero-tile-fan" aria-hidden="true"></div>
+          <ul class="hero-points">
+            <li><span class="dot"></span>不设繁琐番数门槛，平胡、七对、十三幺皆可胡</li>
+            <li><span class="dot"></span>人数不足时一键 AI 补位；好友晚到也可接管 AI 座位</li>
+            <li><span class="dot"></span>智能听牌提示，出牌前标明可听牌张与剩余张数</li>
+          </ul>
+        </section>
+
+        <section class="lobby-card">
+          <div id="invite-banner" class="invite-banner hidden">
+            <div>
+              <div class="invite-eyebrow">受邀加入麻将房</div>
+              <strong id="invite-room-code">------</strong>
+              <span id="invite-room-meta" class="invite-meta"></span>
+            </div>
+            <button type="button" id="btn-invite-dismiss" class="link-btn">取消</button>
+          </div>
+
+          <div class="form-group">
+            <label for="input-nickname">雀友昵称</label>
+            <div class="row-gap">
+              <input id="input-nickname" type="text" maxlength="16" placeholder="输入昵称" autocomplete="off" />
+              <button type="button" id="btn-random-name" class="btn btn-soft">换一个</button>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <span class="field-label">牌组配置</span>
+            <div class="segmented" role="group" aria-label="牌组配置">
+              <button type="button" class="seg-btn active" data-honors="1">完整136张（含字牌）</button>
+              <button type="button" class="seg-btn" data-honors="0">快速108张（万筒条）</button>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <span class="field-label">胡牌方式</span>
+            <div class="segmented" role="group" aria-label="胡牌方式">
+              <button type="button" class="seg-btn active" data-dianpao="1">可点炮（推倒胡）</button>
+              <button type="button" class="seg-btn" data-dianpao="0">只许自摸</button>
+            </div>
+          </div>
+
+          <div class="create-actions">
+            <button type="button" id="btn-solo-start" class="btn btn-jade btn-block">单人开局（3 个 AI 补位）</button>
+            <button type="button" id="btn-create-room" class="btn btn-primary btn-block">创建好友房（支持 AI 补位）</button>
+          </div>
+
+          <div class="divider"><span>或凭房号入座</span></div>
+
+          <div class="form-group">
+            <div class="row-gap">
+              <input id="input-room-code" class="room-input" type="text" maxlength="40" placeholder="输入六位房号" spellcheck="false" autocomplete="off" />
+              <button type="button" id="btn-join-room" class="btn btn-ink">进入房间</button>
+            </div>
+            <p id="join-hint" class="field-hint"></p>
+          </div>
+        </section>
+      </div>
+    </main>
+
+    <!-- GAME TABLE VIEW -->
+    <main id="mj-table-view" class="mj-table-view hidden">
+      <div class="table-layout">
+        <!-- Emerald Felt Table -->
+        <section class="felt-stage" aria-label="推倒胡麻将牌桌">
+          <div class="felt-table" id="felt-table">
+            <!-- Inlaid Brass Corner Brackets -->
+            <span class="brass-corner bc-tl" aria-hidden="true"></span>
+            <span class="brass-corner bc-tr" aria-hidden="true"></span>
+            <span class="brass-corner bc-bl" aria-hidden="true"></span>
+            <span class="brass-corner bc-br" aria-hidden="true"></span>
+
+            <!-- Decorative 3D Wall Stacks -->
+            <div class="tile-wall wall-top" id="wall-top" aria-hidden="true"></div>
+            <div class="tile-wall wall-bottom" id="wall-bottom" aria-hidden="true"></div>
+            <div class="tile-wall wall-left" id="wall-left" aria-hidden="true"></div>
+            <div class="tile-wall wall-right" id="wall-right" aria-hidden="true"></div>
+
+            <!-- Top Seat (Opposite) -->
+            <div class="seat seat-top" id="seat-top"></div>
+
+            <!-- Left Seat -->
+            <div class="seat seat-left" id="seat-left"></div>
+
+            <!-- Center Compass & Discard River -->
+            <div class="table-center">
+              <div class="river-zone river-top" id="river-top"></div>
+              <div class="river-zone river-left" id="river-left"></div>
+
+              <div class="compass-hub" id="compass-hub">
+                <span class="compass-dir cd-top" id="cd-top">北</span>
+                <span class="compass-dir cd-left" id="cd-left">西</span>
+                <div class="compass-core">
+                  <div class="compass-round" id="compass-round">第 1 局</div>
+                  <div class="compass-wall">余 <strong id="wall-count">0</strong> 张</div>
+                  <div class="compass-turn" id="compass-turn">东位回合</div>
+                </div>
+                <span class="compass-dir cd-right" id="cd-right">东</span>
+                <span class="compass-dir cd-bottom" id="cd-bottom">南</span>
+              </div>
+
+              <div class="river-zone river-right" id="river-right"></div>
+              <div class="river-zone river-bottom" id="river-bottom"></div>
+            </div>
+
+            <!-- Right Seat -->
+            <div class="seat seat-right" id="seat-right"></div>
+
+            <!-- 3D FX Callout Overlay (碰 / 杠 / 胡 / 自摸) -->
+            <div id="mj-fx-overlay" class="mj-fx-overlay" aria-live="assertive"></div>
+
+            <!-- Waiting Overlay (when room has <4 players in waiting phase) -->
+            <div id="waiting-overlay" class="waiting-overlay hidden">
+              <h2 class="waiting-title">等待牌友入座</h2>
+              <p class="waiting-sub">房号 <strong id="waiting-code">------</strong> · 当前 <span id="waiting-count">1</span>/4 人</p>
+              <div id="waiting-seats-grid" class="waiting-seats-grid"></div>
+              <div class="waiting-actions">
+                <button type="button" id="btn-waiting-copy" class="btn btn-soft">复制邀请链接</button>
+                <button type="button" id="btn-fill-bots" class="btn btn-primary">AI 补位立即开局</button>
+              </div>
+              <p id="waiting-nonhost-hint" class="waiting-hint hidden">等待房主点击「AI 补位立即开局」或更多好友入座…</p>
+            </div>
+
+            <!-- Spectator Takeover Banner -->
+            <div id="spectator-bar" class="spectator-bar hidden">
+              <span>当前为观战模式</span>
+              <button type="button" id="btn-take-bot" class="mini-btn mini-accent hidden">接管 AI 座位</button>
+            </div>
+
+            <!-- Bottom Seat (Self) -->
+            <div class="seat-bottom-wrap" id="seat-bottom-wrap">
+              <!-- Fixed-height prompt dock prevents layout jitter on discard/select -->
+              <div class="prompt-dock">
+                <div id="turn-banner" class="turn-banner is-idle"></div>
+                <div id="tenpai-preview" class="tenpai-preview hidden"></div>
+                <div id="action-bar" class="action-bar hidden"></div>
+              </div>
+
+              <div class="my-meta-row" id="my-meta-row"></div>
+              <div class="my-melds-and-hand">
+                <div id="my-melds" class="melds-row"></div>
+                <div id="my-hand" class="hand-row" aria-label="我的手牌"></div>
+              </div>
+              <p class="hand-tip" id="hand-tip">单击选牌查看听牌提示，再次点击打出</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- Compact Side Chat & Score Panel -->
+        <aside class="mj-side">
+          <div class="side-card">
+            <div class="side-head">
+              <span>积分榜</span>
+              <span id="side-dealer-info" class="side-sub">庄家：东</span>
+            </div>
+            <div id="scoreboard-list" class="scoreboard-list"></div>
+          </div>
+
+          <div class="side-card chat-card">
+            <div class="side-head">
+              <span>牌桌闲话</span>
+            </div>
+            <div id="chat-messages" class="chat-messages" role="log" aria-live="polite"></div>
+            <div class="quick-phrases" id="quick-phrases">
+              <button type="button" class="phrase-chip" data-phrase="快点出牌啦">快点出牌</button>
+              <button type="button" class="phrase-chip" data-phrase="好牌！">好牌！</button>
+              <button type="button" class="phrase-chip" data-phrase="差点就胡了！">差一点</button>
+              <button type="button" class="phrase-chip" data-phrase="承让承让">承让</button>
+            </div>
+            <form id="chat-form" class="chat-form">
+              <input id="input-chat" type="text" maxlength="120" placeholder="说点什么…" autocomplete="off" />
+              <button type="submit" class="btn btn-ink btn-sm">发</button>
+            </form>
+          </div>
+        </aside>
+      </div>
+    </main>
+
+    <!-- Settlement Modal -->
+    <div id="settlement-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="settle-title">
+      <div class="modal-card modal-wide">
+        <div class="modal-header">
+          <h2 id="settle-title">本局结算</h2>
+          <button type="button" id="btn-close-settle" class="icon-btn" aria-label="查看桌面">✕</button>
+        </div>
+        <div class="modal-body">
+          <div id="settle-banner" class="settle-banner"></div>
+          <div id="settle-players" class="settle-players"></div>
+          <div class="settle-actions">
+            <button type="button" id="btn-view-table" class="btn btn-soft">查看牌桌</button>
+            <button type="button" id="btn-next-round" class="btn btn-primary">再来一局</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Rules Modal -->
+    <div id="rules-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="rules-title">
+      <div class="modal-card">
+        <div class="modal-header">
+          <h2 id="rules-title">推倒胡麻将规则</h2>
+          <button type="button" id="btn-close-rules" class="icon-btn" aria-label="关闭">✕</button>
+        </div>
+        <div class="modal-body rules-text">
+          <h3>核心玩法</h3>
+          <p>四人逆时针轮流摸打，<strong>不可吃牌</strong>，仅可<strong>碰、杠、胡</strong>。推倒胡不设起胡番门槛，满足牌型即可胡牌。</p>
+          <h3>可胡牌型与计分</h3>
+          <ul>
+            <li><strong>平胡</strong>：4 面子 + 1 将（底分 1）</li>
+            <li><strong>碰碰胡</strong>（+2）、<strong>门前清</strong>（+1）、<strong>七对</strong>（+2）、<strong>豪华七对</strong>（+4）</li>
+            <li><strong>混一色</strong>（+2）、<strong>清一色</strong>（+4）、<strong>十三幺</strong>（+8）</li>
+            <li><strong>自摸</strong>（+1，三家各付）、<strong>杠上开花</strong>（+2）、<strong>抢杠胡</strong>（+2）</li>
+            <li><strong>点炮</strong>：由放铳者支付双倍基分；支持一炮多响。</li>
+          </ul>
+          <h3>杠分说明</h3>
+          <p><strong>暗杠</strong>：三家各付 2 分；<strong>明杠</strong>：点杠者付 2 分；<strong>补杠</strong>：三家各付 1 分。</p>
+          <h3>AI 机器人补位</h3>
+          <p>单人开局默认补齐 3 个 AI 机器人。好友房内房主可随时点击「AI 补位立即开局」；玩家中途离桌或掉线超过 25 秒将由 AI 自动接管；新好友加入时也可直接接管 AI 座位。</p>
+        </div>
+      </div>
+    </div>
+
+    <div id="toast-container" class="toast-container" aria-live="assertive"></div>
+  </div>
+
+  <script type="module" src="/js/mahjong-app.js"></script>
+</body>
+</html>

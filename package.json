@@ -1,0 +1,18 @@
+{
+  "name": "gomoku-yayin",
+  "version": "1.0.0",
+  "description": "网页版房间号实时对战五子棋游戏（五子棋 · 雅弈）",
+  "type": "module",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "test": "node --test tests/engine.test.js tests/mahjong.test.js tests/draw.test.js tests/zjh.test.js tests/ddz.test.js"
+  },
+  "dependencies": {
+    "express": "^5.1.0",
+    "ws": "^8.18.3"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

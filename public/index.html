@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>雅弈游艺厅 — 好友房号联机棋牌大厅</title>
+  <meta name="description" content="免注册、凭房号秒开局的轻量联机游戏大厅，现已收录五子棋，更多经典棋牌与益智桌游持续上线。" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%23b83b2a'/%3E%3Ctext x='32' y='44' text-anchor='middle' font-size='36' font-family='serif' font-weight='bold' fill='%23fffaf4'%3E%E5%BC%88%3C/text%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;600;700&family=Noto+Serif+SC:wght@600;700;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/css/hall.css" />
+</head>
+<body>
+  <div class="hall-shell">
+    <!-- Header -->
+    <header class="hall-header">
+      <a href="/" class="hall-brand" aria-label="雅弈游艺厅首页">
+        <span class="seal-mark" aria-hidden="true">弈</span>
+        <span class="hall-brand-text">雅弈<span class="brand-sep">·</span>游艺厅</span>
+      </a>
+
+      <form id="quick-join-form" class="quick-join-bar" autocomplete="off">
+        <input id="quick-room-input" type="text" maxlength="40" placeholder="输入六位房号直达" aria-label="输入房号快速进入" spellcheck="false" />
+        <button type="submit" class="btn-quick-join">入局</button>
+      </form>
+
+      <div class="header-actions">
+        <button type="button" id="btn-edit-nickname" class="nickname-pill" title="点击修改对弈昵称">
+          <span class="nick-dot" aria-hidden="true"></span>
+          <span id="hall-nickname-label">青衫客</span>
+        </button>
+      </div>
+    </header>
+
+    <main class="hall-main">
+      <!-- Spotlight Hero -->
+      <section class="hall-hero" aria-label="游戏大厅简介">
+        <div class="hero-copy">
+          <h1 class="hero-title">方寸之间，聚友同弈</h1>
+          <p class="hero-subtitle">免注册、凭六位房号即刻开局。精选耐玩经典的棋牌与益智桌游，持续扩充中。</p>
+          <div class="hero-meta-row">
+            <span class="hero-stat" id="stat-playable">1 款已上线</span>
+            <span class="hero-stat-sep" aria-hidden="true">·</span>
+            <span class="hero-stat" id="stat-upcoming">5 款筹备中</span>
+            <span class="hero-stat-sep" aria-hidden="true">·</span>
+            <span class="hero-stat hero-stat-live" id="stat-online-rooms">随时开房联机</span>
+          </div>
+        </div>
+
+        <!-- Featured Game Card -->
+        <article id="featured-slot" class="featured-card" aria-label="精选推荐游戏"></article>
+      </section>
+
+      <!-- Category Filter & Game Grid -->
+      <section class="catalog-section" aria-label="全部游戏目录">
+        <div class="catalog-toolbar">
+          <h2 class="section-heading">游艺目录</h2>
+          <div class="category-tabs" id="category-tabs" role="tablist" aria-label="游戏分类"></div>
+        </div>
+
+        <div class="games-grid" id="games-grid"></div>
+      </section>
+    </main>
+
+    <footer class="hall-footer">
+      <span>雅弈游艺厅 · 持续收录经典好友联机小游戏</span>
+    </footer>
+  </div>
+
+  <!-- Upcoming Game Preview Modal -->
+  <div id="preview-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="preview-modal-title">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div class="modal-title-wrap">
+          <span id="preview-modal-seal" class="mini-seal">将</span>
+          <h2 id="preview-modal-title">中国象棋</h2>
+        </div>
+        <button type="button" id="btn-close-preview" class="icon-close-btn" aria-label="关闭">✕</button>
+      </div>
+      <div class="modal-body">
+        <span class="status-badge status-soon">筹备中 · 即将上线</span>
+        <p id="preview-modal-desc" class="modal-desc"></p>
+        <div class="modal-roadmap">
+          <h3>规划亮点</h3>
+          <p id="preview-modal-roadmap"></p>
+        </div>
+        <div class="modal-footer-actions">
+          <a href="/games/gomoku/" class="btn btn-primary">先玩一局五子棋</a>
+          <button type="button" id="btn-preview-ok" class="btn btn-soft">知道了</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Nickname Edit Modal -->
+  <div id="nickname-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="nickname-modal-title">
+    <div class="modal-card modal-card-sm">
+      <div class="modal-header">
+        <h2 id="nickname-modal-title">设置全局昵称</h2>
+        <button type="button" id="btn-close-nick" class="icon-close-btn" aria-label="关闭">✕</button>
+      </div>
+      <form id="nickname-form" class="modal-body">
+        <p class="modal-desc">此昵称将在大厅及所有已上线游戏中自动同步使用。</p>
+        <div class="nick-input-row">
+          <input id="input-hall-nick" type="text" maxlength="16" placeholder="输入昵称" autocomplete="off" />
+          <button type="button" id="btn-random-hall-nick" class="btn btn-soft">换一个</button>
+        </div>
+        <div class="modal-footer-actions">
+          <button type="submit" class="btn btn-primary">保存昵称</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div id="toast-container" class="toast-container" aria-live="assertive"></div>
+
+  <script type="module" src="/js/hall.js"></script>
+</body>
+</html>

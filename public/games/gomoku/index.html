@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>五子棋 · 雅弈 — 房号在线对战</title>
+  <meta name="description" content="简约雅致的网页版五子棋实时对战平台，支持六位房间号一键邀友、连珠禁手、观战与复盘，以及离线人机试炼。" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%23b83b2a'/%3E%3Ctext x='32' y='44' text-anchor='middle' font-size='36' font-family='serif' font-weight='bold' fill='%23fffaf4'%3E%E5%BC%88%3C/text%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;600;700&family=Noto+Serif+SC:wght@500;600;700;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/css/style.css" />
+</head>
+<body>
+  <div id="app" class="app-shell">
+    <!-- Top Header -->
+    <header class="site-header" id="site-header">
+      <div class="header-left">
+        <a id="link-back-hall" href="/" class="icon-text-btn" title="返回游戏大厅" style="text-decoration:none;">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
+          <span>游戏大厅</span>
+        </a>
+        <button type="button" id="btn-back-lobby" class="icon-text-btn hidden" title="返回五子棋大厅">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
+          <span>大厅</span>
+        </button>
+        <div class="brand" id="brand-logo">
+          <span class="seal-mark" aria-hidden="true">弈</span>
+          <span class="brand-name">五子棋 <span class="brand-sep">·</span> 雅弈</span>
+        </div>
+      </div>
+
+      <!-- Room Context Header Strip (visible only in room view) -->
+      <div class="header-center hidden" id="room-header-info">
+        <div class="room-code-pill" id="room-code-display-wrap">
+          <span class="room-code-label">房号</span>
+          <strong class="room-code-value" id="header-room-code">------</strong>
+          <button type="button" id="btn-copy-code" class="mini-action-btn" title="复制房号">复制</button>
+          <button type="button" id="btn-copy-link" class="mini-action-btn mini-action-accent" title="复制邀请链接">邀友</button>
+        </div>
+        <div class="room-meta-tags">
+          <span class="meta-tag" id="header-rule-tag">无禁手</span>
+          <span class="meta-tag" id="header-timer-tag">60秒/步</span>
+          <span class="meta-tag hidden" id="header-spectator-tag">0 观战</span>
+        </div>
+      </div>
+
+      <div class="header-right">
+        <span class="conn-indicator hidden" id="conn-indicator" title="连接状态">
+          <span class="conn-dot"></span>
+          <span id="conn-text">已连接</span>
+        </span>
+        <button type="button" id="btn-rules" class="icon-btn" title="规则说明" aria-label="规则说明">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+        </button>
+        <button type="button" id="btn-sound" class="icon-btn" title="开启/关闭音效" aria-label="音效开关">
+          <svg id="icon-sound-on" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
+          <svg id="icon-sound-off" class="hidden" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- LOBBY VIEW -->
+    <main id="lobby-view" class="lobby-view">
+      <div class="lobby-grid">
+        <!-- Left Hero Showcase -->
+        <section class="lobby-hero" aria-label="五子棋简介">
+          <h1 class="hero-title">方寸木枰<br />落子会友</h1>
+          <p class="hero-subtitle">创建私密棋室，分享六位房号，与好友实时开启一场黑白对弈。</p>
+
+          <div class="preview-board-wrap" aria-hidden="true">
+            <canvas id="preview-board-canvas" class="preview-board-canvas"></canvas>
+            <div class="preview-caption">十五道榧木枰 · 云子雅韵</div>
+          </div>
+
+          <ul class="hero-features">
+            <li><span class="feat-dot"></span>房号直连，免注册即开即玩</li>
+            <li><span class="feat-dot"></span>支持无禁手与标准连珠禁手</li>
+            <li><span class="feat-dot"></span>断线重连保护、观战与手数复盘</li>
+          </ul>
+        </section>
+
+        <!-- Right Entry Panel -->
+        <section class="lobby-panel" aria-label="创建或加入房间">
+          <!-- Invite banner when visiting /?room=XXXXXX -->
+          <div id="invite-banner" class="invite-banner hidden">
+            <div class="invite-banner-text">
+              <span class="invite-label">受邀加入棋室</span>
+              <strong id="invite-room-code">------</strong>
+              <span id="invite-room-meta" class="invite-meta"></span>
+            </div>
+            <button type="button" id="btn-invite-dismiss" class="text-link-btn">换个房间</button>
+          </div>
+
+          <!-- Nickname Field -->
+          <div class="form-group">
+            <label for="input-nickname" class="form-label">对弈昵称</label>
+            <div class="nickname-row">
+              <input id="input-nickname" type="text" maxlength="16" placeholder="输入昵称，例如：青衫客" autocomplete="off" />
+              <button type="button" id="btn-random-name" class="ghost-btn" title="随机雅号">换一个</button>
+            </div>
+          </div>
+
+          <!-- Join Room Section (prioritized when invite link present) -->
+          <div id="join-section" class="panel-section">
+            <div class="form-group">
+              <label for="input-room-code" class="form-label">通过房号加入</label>
+              <div class="join-row">
+                <input id="input-room-code" class="room-code-input" type="text" maxlength="40" placeholder="输入六位房号" autocomplete="off" spellcheck="false" />
+                <button type="button" id="btn-join-room" class="btn btn-ink">进入房间</button>
+              </div>
+              <p id="join-hint" class="field-hint"></p>
+            </div>
+          </div>
+
+          <div class="divider"><span>或创建新棋室</span></div>
+
+          <!-- Create Room Section -->
+          <div id="create-section" class="panel-section">
+            <div class="form-group">
+              <span class="form-label">对局规则</span>
+              <div class="segmented" role="group" aria-label="对局规则">
+                <button type="button" class="seg-btn active" data-rule="standard">无禁手（自由）</button>
+                <button type="button" class="seg-btn" data-rule="renju">连珠禁手</button>
+              </div>
+            </div>
+
+            <div class="form-row-two">
+              <div class="form-group">
+                <span class="form-label">每步限时</span>
+                <div class="segmented segmented-compact" role="group" aria-label="每步限时">
+                  <button type="button" class="seg-btn" data-timer="0">不限</button>
+                  <button type="button" class="seg-btn" data-timer="30">30s</button>
+                  <button type="button" class="seg-btn active" data-timer="60">60s</button>
+                  <button type="button" class="seg-btn" data-timer="90">90s</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <span class="form-label">房主执子</span>
+              <div class="segmented" role="group" aria-label="房主执子">
+                <button type="button" class="seg-btn active" data-color="black">执黑先手</button>
+                <button type="button" class="seg-btn" data-color="white">执白后手</button>
+                <button type="button" class="seg-btn" data-color="random">随机分配</button>
+              </div>
+            </div>
+
+            <button type="button" id="btn-create-room" class="btn btn-primary btn-block">创建房间并入座</button>
+          </div>
+
+          <div class="divider"><span>离线热身</span></div>
+
+          <div class="local-modes">
+            <div class="local-mode-row">
+              <button type="button" id="btn-start-ai" class="btn btn-soft">人机试炼</button>
+              <select id="select-ai-level" class="mini-select" aria-label="人机难度">
+                <option value="easy">初学</option>
+                <option value="medium" selected>进阶</option>
+                <option value="hard">精通</option>
+              </select>
+              <button type="button" id="btn-start-hotseat" class="btn btn-soft">双人同屏</button>
+            </div>
+          </div>
+        </section>
+      </div>
+    </main>
+
+    <!-- ROOM / GAME VIEW -->
+    <main id="room-view" class="room-view hidden">
+      <div class="room-layout">
+        <!-- Board Stage -->
+        <section class="board-stage" aria-label="五子棋棋盘">
+          <div class="board-frame">
+            <canvas id="game-board-canvas" class="game-board-canvas" aria-label="15乘15五子棋盘"></canvas>
+            <!-- Waiting overlay ribbon (non-blocking) -->
+            <div id="board-waiting-banner" class="board-banner hidden">
+              <span class="banner-text">等待好友凭房号 <strong id="banner-room-code">------</strong> 入座…</span>
+              <button type="button" id="btn-banner-copy" class="mini-action-btn mini-action-accent">复制邀请链接</button>
+            </div>
+          </div>
+
+          <!-- Compact Board Toolbar -->
+          <div class="board-toolbar">
+            <label class="toggle-chip">
+              <input type="checkbox" id="toggle-coords" checked />
+              <span>坐标</span>
+            </label>
+            <label class="toggle-chip">
+              <input type="checkbox" id="toggle-numbers" />
+              <span>手数</span>
+            </label>
+            <span class="toolbar-status" id="toolbar-last-move">尚未落子</span>
+          </div>
+
+          <!-- Replay Bar (only during replay mode) -->
+          <div id="replay-bar" class="replay-bar hidden">
+            <button type="button" id="btn-replay-first" class="replay-btn" title="回到开局">|◀</button>
+            <button type="button" id="btn-replay-prev" class="replay-btn" title="上一手">◀</button>
+            <input type="range" id="replay-slider" min="0" max="0" value="0" aria-label="复盘手数" />
+            <span id="replay-label" class="replay-label">0 / 0</span>
+            <button type="button" id="btn-replay-next" class="replay-btn" title="下一手">▶</button>
+            <button type="button" id="btn-replay-last" class="replay-btn" title="回到终局">▶|</button>
+            <button type="button" id="btn-replay-exit" class="mini-action-btn mini-action-accent">退出复盘</button>
+          </div>
+        </section>
+
+        <!-- Side Panel -->
+        <aside class="side-panel" aria-label="对局信息与棋室交流">
+          <!-- Scoreboard & Round Strip -->
+          <div class="panel-header-strip">
+            <span id="round-label" class="round-label">第 1 局</span>
+            <span id="score-summary" class="score-summary">黑 0 : 0 白</span>
+          </div>
+
+          <!-- Player Cards -->
+          <div class="players-stack">
+            <div class="player-card" id="card-black">
+              <div class="stone-badge stone-black" aria-hidden="true"></div>
+              <div class="player-info">
+                <div class="player-name-row">
+                  <span class="player-name" id="name-black">等待入座…</span>
+                  <span class="me-tag hidden" id="me-black">我</span>
+                  <span class="host-tag hidden" id="host-black">房主</span>
+                </div>
+                <div class="player-sub-row">
+                  <span class="player-status" id="status-black">执黑先手</span>
+                  <span class="player-moves" id="moves-black">0 子</span>
+                </div>
+              </div>
+              <div class="player-clock" id="clock-black">--</div>
+            </div>
+
+            <div class="player-card" id="card-white">
+              <div class="stone-badge stone-white" aria-hidden="true"></div>
+              <div class="player-info">
+                <div class="player-name-row">
+                  <span class="player-name" id="name-white">等待入座…</span>
+                  <span class="me-tag hidden" id="me-white">我</span>
+                  <span class="host-tag hidden" id="host-white">房主</span>
+                </div>
+                <div class="player-sub-row">
+                  <span class="player-status" id="status-white">执白后手</span>
+                  <span class="player-moves" id="moves-white">0 子</span>
+                </div>
+              </div>
+              <div class="player-clock" id="clock-white">--</div>
+            </div>
+          </div>
+
+          <!-- Game Status / Result Callout -->
+          <div id="status-callout" class="status-callout">
+            <div class="callout-title" id="callout-title">等待对手加入</div>
+            <div class="callout-sub" id="callout-sub">分享房号或邀请链接即可开局</div>
+          </div>
+
+          <!-- Inline Approval Card (Undo / Draw) -->
+          <div id="request-card" class="request-card hidden">
+            <p id="request-text" class="request-text"></p>
+            <div class="request-actions" id="request-actions">
+              <button type="button" id="btn-request-accept" class="btn btn-primary btn-sm">同意</button>
+              <button type="button" id="btn-request-decline" class="btn btn-soft btn-sm">拒绝</button>
+            </div>
+          </div>
+
+          <!-- Controls -->
+          <div class="controls-bar" id="controls-bar">
+            <!-- Waiting actions -->
+            <button type="button" id="btn-swap-color" class="btn btn-soft hidden">交换黑白</button>
+            <!-- Playing actions -->
+            <button type="button" id="btn-undo" class="btn btn-soft hidden">悔棋</button>
+            <button type="button" id="btn-draw" class="btn btn-soft hidden">求和</button>
+            <button type="button" id="btn-resign" class="btn btn-danger-outline hidden">认输</button>
+            <!-- Spectator action -->
+            <button type="button" id="btn-take-seat" class="btn btn-primary hidden">入座对弈</button>
+            <!-- Finished actions -->
+            <button type="button" id="btn-rematch" class="btn btn-primary hidden">再来一局</button>
+            <button type="button" id="btn-enter-replay" class="btn btn-soft hidden">复盘查看</button>
+          </div>
+
+          <!-- Local AI difficulty switcher when in AI mode -->
+          <div id="local-mode-bar" class="local-mode-bar hidden">
+            <span id="local-mode-label">人机试炼</span>
+            <span id="local-rule-badge" class="meta-tag hidden">无禁手</span>
+            <select id="in-game-ai-level" class="mini-select" aria-label="切换人机难度">
+              <option value="easy">初学</option>
+              <option value="medium" selected>进阶</option>
+              <option value="hard">精通</option>
+            </select>
+          </div>
+
+          <!-- Chat / Quick Phrases (Online Room Only) -->
+          <section class="chat-panel" id="chat-panel" aria-label="棋室雅谈">
+            <div class="chat-header">
+              <span>棋室雅谈</span>
+              <span class="chat-hint">点击短语或自由发送</span>
+            </div>
+            <div class="chat-messages" id="chat-messages" role="log" aria-live="polite"></div>
+            <div class="quick-phrases" id="quick-phrases">
+              <button type="button" class="phrase-chip" data-phrase="请多指教">请多指教</button>
+              <button type="button" class="phrase-chip" data-phrase="好棋！">好棋！</button>
+              <button type="button" class="phrase-chip" data-phrase="手滑了，能悔一子吗？">请求悔棋</button>
+              <button type="button" class="phrase-chip" data-phrase="承让了">承让了</button>
+              <button type="button" class="phrase-chip" data-phrase="再来一局？">再来一局？</button>
+            </div>
+            <form class="chat-form" id="chat-form">
+              <input id="input-chat" type="text" maxlength="120" placeholder="说点什么…" autocomplete="off" />
+              <button type="submit" class="btn btn-ink btn-sm">发送</button>
+            </form>
+          </section>
+        </aside>
+      </div>
+    </main>
+
+    <!-- Rules Modal -->
+    <div id="rules-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="rules-modal-title">
+      <div class="modal-card">
+        <div class="modal-header">
+          <h2 id="rules-modal-title">五子棋对弈规则</h2>
+          <button type="button" id="btn-close-rules" class="icon-btn" aria-label="关闭">✕</button>
+        </div>
+        <div class="modal-body">
+          <h3>基础胜负</h3>
+          <p>黑方先手，白方后手，双方轮流在 15×15 棋盘交叉点上落子。率先在横、竖、斜任意方向连成五子者获胜。</p>
+          <h3>无禁手（自由模式）</h3>
+          <p>黑白双方均无限制，连成五子或超过五子（长连）均直接判胜，适合好友轻松对弈。</p>
+          <h3>连珠禁手模式</h3>
+          <p>为平衡先手优势，仅对<strong>黑方</strong>设以下禁手（鼠标悬停禁手点时将显示红叉警示）：</p>
+          <ul>
+            <li><strong>三三禁手</strong>：一手同时形成两个及以上的活三。</li>
+            <li><strong>四四禁手</strong>：一手同时形成两个及以上的四（含冲四与跳四）。</li>
+            <li><strong>长连禁手</strong>：一手形成六子及以上的连线。</li>
+          </ul>
+          <p>若黑方一手同时形成恰好<strong>五连</strong>与禁手，则以五连胜出；<strong>白方无任何禁手</strong>。</p>
+          <h3>房号与重连</h3>
+          <p>创建房间后生成六位房号（自动避开易混字符）。若遇网络波动刷新页面，60 秒内重新进入即可无缝恢复座位；超过两人进入房间则自动成为观战者。</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Toast Container -->
+    <div id="toast-container" class="toast-container" aria-live="assertive"></div>
+  </div>
+
+  <script type="module" src="/js/app.js"></script>
+</body>
+</html>
