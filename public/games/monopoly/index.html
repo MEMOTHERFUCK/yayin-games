@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#f3ede2" />
+  <title>大富翁 · 锦绣商道 — 雅弈 · 游艺厅</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;600;700&family=Noto+Serif+SC:wght@700;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/css/monopoly.css" />
+</head>
+<body>
+  <div class="mono-shell">
+    <!-- Top Header -->
+    <header class="mono-header">
+      <div class="header-left">
+        <a class="back-hall-link" href="/">← 大厅</a>
+        <div class="mono-brand">
+          <span class="mono-seal">富</span>
+          <span class="mono-brand-name">大富翁 · 锦绣商道</span>
+        </div>
+      </div>
+
+      <div id="header-room-bar" class="header-center hidden">
+        <button id="btn-copy-room" class="room-pill" type="button" title="点击复制邀请链接">
+          <span>房号</span>
+          <strong id="header-room-code">------</strong>
+          <span class="copy-hint">复制</span>
+        </button>
+        <span id="header-mode-tag" class="meta-tag">欢乐道具版</span>
+        <span id="header-round-tag" class="meta-tag">第 1 轮</span>
+      </div>
+
+      <div class="header-right">
+        <button id="btn-rules" class="icon-btn" type="button" title="规则说明">?</button>
+        <button id="btn-sound" class="icon-btn" type="button" title="音效开关">音</button>
+        <button id="btn-leave" class="btn btn-ghost btn-sm hidden" type="button">退出</button>
+      </div>
+    </header>
+
+    <!-- Lobby View -->
+    <main id="lobby-view" class="mono-lobby">
+      <div class="mono-lobby-grid">
+        <section class="lobby-hero">
+          <span class="hero-badge">2–8人联机 · AI智能补位 · 双模式</span>
+          <h1 class="hero-title">掷骰置业<br/>纵横锦绣商道</h1>
+          <p class="hero-sub">
+            28 格精致城市地标棋盘，同时支持「经典地产版」与「欢乐道具版」。支持 2–8 人房号开黑、AI 机器人随时补位与中途接管，PC 与手机均流畅畅玩。
+          </p>
+
+          <div class="hero-diorama" aria-hidden="true">
+            <svg viewBox="0 0 380 170" xmlns="http://www.w3.org/2000/svg">
+              <defs>
+                <linearGradient id="mnBg" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stop-color="#1e6248"/>
+                  <stop offset="100%" stop-color="#113c2c"/>
+                </linearGradient>
+                <linearGradient id="mnGold" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stop-color="#fae095"/>
+                  <stop offset="100%" stop-color="#c68f2c"/>
+                </linearGradient>
+              </defs>
+              <rect width="380" height="170" rx="16" fill="url(#mnBg)"/>
+              <rect x="10" y="10" width="360" height="150" rx="11" fill="none" stroke="url(#mnGold)" stroke-opacity="0.55" stroke-width="2"/>
+              <!-- Decorative street tiles -->
+              <g transform="translate(26, 26)">
+                <rect x="0" y="0" width="70" height="118" rx="8" fill="#fbf8f2" stroke="#d9cebc" stroke-width="1.5"/>
+                <rect x="0" y="0" width="70" height="24" rx="8" fill="#c93832"/>
+                <text x="35" y="16" text-anchor="middle" fill="#fff" font-size="11" font-weight="700">外滩</text>
+                <text x="35" y="54" text-anchor="middle" fill="#211d18" font-size="22">🏨</text>
+                <text x="35" y="84" text-anchor="middle" fill="#5c5348" font-size="10.5" font-weight="700">¥2200</text>
+                <rect x="12" y="94" width="46" height="14" rx="7" fill="#fceae9"/>
+                <text x="35" y="104" text-anchor="middle" fill="#c93832" font-size="9" font-weight="700">金酒店</text>
+              </g>
+              <g transform="translate(106, 26)">
+                <rect x="0" y="0" width="70" height="118" rx="8" fill="#fbf8f2" stroke="#d9cebc" stroke-width="1.5"/>
+                <rect x="0" y="0" width="70" height="24" rx="8" fill="#2d4799"/>
+                <text x="35" y="16" text-anchor="middle" fill="#fff" font-size="11" font-weight="700">金融街</text>
+                <text x="35" y="54" text-anchor="middle" fill="#211d18" font-size="22">🏛️</text>
+                <text x="35" y="84" text-anchor="middle" fill="#5c5348" font-size="10.5" font-weight="700">¥4000</text>
+                <rect x="12" y="94" width="46" height="14" rx="7" fill="#e7ecfa"/>
+                <text x="35" y="104" text-anchor="middle" fill="#2d4799" font-size="9" font-weight="700">地标王</text>
+              </g>
+              <!-- Dice + Tokens -->
+              <g transform="translate(206, 36)">
+                <rect x="0" y="0" width="46" height="46" rx="10" fill="#fffdf8" stroke="#c2b298" stroke-width="2"/>
+                <circle cx="13" cy="13" r="4" fill="#c93832"/><circle cx="33" cy="13" r="4" fill="#c93832"/>
+                <circle cx="23" cy="23" r="4" fill="#c93832"/>
+                <circle cx="13" cy="33" r="4" fill="#c93832"/><circle cx="33" cy="33" r="4" fill="#c93832"/>
+              </g>
+              <g transform="translate(264, 52) rotate(12)">
+                <rect x="0" y="0" width="46" height="46" rx="10" fill="#fffdf8" stroke="#c2b298" stroke-width="2"/>
+                <circle cx="14" cy="14" r="4" fill="#211d18"/><circle cx="32" cy="14" r="4" fill="#211d18"/>
+                <circle cx="14" cy="23" r="4" fill="#211d18"/><circle cx="32" cy="23" r="4" fill="#211d18"/>
+                <circle cx="14" cy="32" r="4" fill="#211d18"/><circle cx="32" cy="32" r="4" fill="#211d18"/>
+              </g>
+              <g transform="translate(206, 108)">
+                <rect x="0" y="0" width="146" height="34" rx="17" fill="rgba(255,255,255,0.13)" stroke="rgba(250,224,149,0.5)"/>
+                <text x="73" y="21" text-anchor="middle" fill="#fae095" font-size="12" font-weight="700">🎯 遥控骰 · 🚧 路障 · 🧧 财神</text>
+              </g>
+            </svg>
+          </div>
+
+          <ul class="hero-points">
+            <li><span class="dot"></span><span><strong>经典地产版</strong>：集齐同色街区建房翻倍，抵押赎回纯正博弈</span></li>
+            <li><span class="dot"></span><span><strong>欢乐道具版</strong>：遥控骰子、路障、均贫富、财神卡、休假奖池</span></li>
+            <li><span class="dot"></span><span><strong>2–8 人随心开局</strong>：不足人数 AI 自动补位，好友凭房号随时接管</span></li>
+          </ul>
+        </section>
+
+        <section class="lobby-card">
+          <div id="invite-banner" class="invite-banner hidden">
+            <div>
+              <span class="invite-eyebrow">收到大富翁房间邀请</span>
+              <strong id="invite-code-text">------</strong>
+            </div>
+            <button id="btn-clear-invite" class="link-btn" type="button">取消</button>
+          </div>
+
+          <div class="form-group">
+            <label for="input-nickname">大亨昵称</label>
+            <div class="row-gap">
+              <input id="input-nickname" type="text" maxlength="14" placeholder="输入你的昵称" />
+              <button id="btn-rand-name" class="btn btn-subtle" type="button">换一个</button>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <span class="field-label">游戏模式</span>
+            <div id="mode-seg" class="segmented">
+              <button class="seg-btn active" type="button" data-val="fun">🎴 欢乐道具版</button>
+              <button class="seg-btn" type="button" data-val="classic">🏛️ 经典地产版</button>
+            </div>
+            <p id="mode-desc" class="field-hint">含遥控骰子/路障/均贫富/财神卡，单地可直建，休假奖池派奖。</p>
+          </div>
+
+          <div class="form-row-two">
+            <div class="form-group">
+              <label for="select-players">玩家人数（2–8人）</label>
+              <select id="select-players" class="mono-select">
+                <option value="2">2 人对决</option>
+                <option value="3">3 人争霸</option>
+                <option value="4" selected>4 人经典</option>
+                <option value="5">5 人商战</option>
+                <option value="6">6 人大混战</option>
+                <option value="7">7 人大混战</option>
+                <option value="8">8 人超级大富翁</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <span class="field-label">起始资金</span>
+              <div id="cash-seg" class="segmented">
+                <button class="seg-btn" type="button" data-val="10000">1万</button>
+                <button class="seg-btn active" type="button" data-val="15000">1.5万</button>
+                <button class="seg-btn" type="button" data-val="20000">2万</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <span class="field-label">回合上限（到点按总资产排名）</span>
+            <div id="rounds-seg" class="segmented">
+              <button class="seg-btn" type="button" data-val="25">25轮快局</button>
+              <button class="seg-btn active" type="button" data-val="40">40轮标准</button>
+              <button class="seg-btn" type="button" data-val="60">60轮长局</button>
+              <button class="seg-btn" type="button" data-val="0">无上限</button>
+            </div>
+          </div>
+
+          <button id="btn-quick-solo" class="btn btn-primary btn-block" type="button">单人开局（AI 自动补满）</button>
+          <button id="btn-create-room" class="btn btn-gold btn-block" type="button">创建好友房（支持 AI 补位）</button>
+
+          <div class="divider"><span>或加入好友房间</span></div>
+
+          <div class="row-gap">
+            <input id="input-room-code" class="room-input" type="text" maxlength="6" placeholder="输入 6 位房号" />
+            <button id="btn-join-room" class="btn btn-jade" type="button">加入</button>
+          </div>
+          <p id="lobby-hint" class="field-hint"></p>
+        </section>
+      </div>
+    </main>
+
+    <!-- Game Table View -->
+    <main id="table-view" class="mono-table-view hidden">
+      <div class="mono-layout">
+        <!-- Left: Board Arena -->
+        <section class="board-stage">
+          <!-- Compact Player Strip for Mobile -->
+          <div id="mobile-players-strip" class="mobile-players-strip"></div>
+
+          <div class="board-frame">
+            <div id="mono-board" class="mono-board">
+              <!-- 28 tiles rendered via JS -->
+              <!-- Center Plaza -->
+              <div class="board-center">
+                <div class="center-top-bar">
+                  <span id="center-mode-pill" class="center-pill">欢乐道具版</span>
+                  <span id="center-round-pill" class="center-pill">第 1 / 40 轮</span>
+                  <span id="center-jackpot-pill" class="center-pill jackpot-pill hidden">🏖️ 奖池 ¥1000</span>
+                </div>
+
+                <!-- Turn & Dice Stage -->
+                <div class="center-main">
+                  <div id="turn-banner" class="turn-banner">准备开局</div>
+
+                  <div id="dice-stage" class="dice-stage">
+                    <div id="die-1" class="die" data-val="6"></div>
+                    <div id="die-2" class="die" data-val="6"></div>
+                  </div>
+
+                  <div id="pending-box" class="pending-box hidden"></div>
+
+                  <div id="action-controls" class="action-controls"></div>
+                </div>
+
+                <!-- Latest Event Strip -->
+                <div id="center-ticker" class="center-ticker">欢迎来到锦绣商道，祝各位大亨财源广进！</div>
+
+                <!-- Floating Event Card Popup -->
+                <div id="event-card-toast" class="event-card-toast hidden">
+                  <div class="ec-deck" id="ec-deck">机会卡</div>
+                  <div class="ec-title" id="ec-title"></div>
+                  <div class="ec-text" id="ec-text"></div>
+                </div>
+
+                <!-- Waiting Overlay -->
+                <div id="waiting-overlay" class="board-overlay hidden">
+                  <h2 class="ov-title">等待玩家入座</h2>
+                  <p id="ov-room-info" class="ov-sub">房号：------</p>
+                  <div id="ov-seats-list" class="ov-seats-list"></div>
+                  <div class="ov-actions">
+                    <button id="btn-ov-copy" class="btn btn-subtle" type="button">复制邀请链接</button>
+                    <button id="btn-ov-fill" class="btn btn-gold" type="button">AI 一键补位</button>
+                    <button id="btn-ov-start" class="btn btn-primary" type="button">开始游戏</button>
+                  </div>
+                </div>
+
+                <!-- Game Over Overlay -->
+                <div id="gameover-overlay" class="board-overlay hidden">
+                  <div class="trophy-icon">🏆</div>
+                  <h2 id="go-title" class="ov-title">大富翁诞生！</h2>
+                  <div id="go-rankings" class="go-rankings"></div>
+                  <div class="ov-actions">
+                    <button id="btn-rematch" class="btn btn-primary" type="button">再来一局</button>
+                    <button id="btn-go-leave" class="btn btn-subtle" type="button">返回大厅</button>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Floating Tokens Layer (for smooth step-by-step hopping) -->
+              <div id="tokens-layer" class="tokens-layer"></div>
+              <!-- Floating Cash Delta Layer -->
+              <div id="fx-layer" class="fx-layer"></div>
+            </div>
+          </div>
+
+          <!-- Fun Mode Item Cards Bar (directly under board on both PC & Mobile) -->
+          <section id="cards-dock" class="cards-dock hidden">
+            <div class="cards-dock-head">
+              <span>🎴 我的道具卡 <small id="cards-count-label">(0/5)</small></span>
+              <span class="cards-tip">点击道具卡立即使用（轮到自己时生效）</span>
+            </div>
+            <div id="my-cards-list" class="my-cards-list"></div>
+          </section>
+        </section>
+
+        <!-- Right: Side Panel (Players / Assets / Log & Chat) -->
+        <aside class="mono-side">
+          <div class="side-tabs">
+            <button class="side-tab active" type="button" data-tab="players">大亨榜</button>
+            <button class="side-tab" type="button" data-tab="assets">我的地产</button>
+            <button class="side-tab" type="button" data-tab="chat">动态 / 聊天</button>
+          </div>
+
+          <div id="tab-players" class="side-panel-body active">
+            <div id="players-list" class="players-list"></div>
+          </div>
+
+          <div id="tab-assets" class="side-panel-body">
+            <div class="assets-tip">点击棋盘任意格子也可查看详情或管理建房/抵押。</div>
+            <div id="my-assets-list" class="my-assets-list"></div>
+          </div>
+
+          <div id="tab-chat" class="side-panel-body">
+            <div id="log-feed" class="log-feed"></div>
+            <div class="chat-divider">房间聊天</div>
+            <div id="chat-messages" class="chat-messages"></div>
+            <div class="quick-phrases">
+              <button class="phrase-chip" type="button" data-phrase="快掷骰子！">快掷骰子！</button>
+              <button class="phrase-chip" type="button" data-phrase="千万别踩我家！">千万别踩我家！</button>
+              <button class="phrase-chip" type="button" data-phrase="手下留情啊老板">手下留情</button>
+              <button class="phrase-chip" type="button" data-phrase="哈哈哈收租真爽！">收租真爽</button>
+            </div>
+            <form id="chat-form" class="chat-form">
+              <input id="chat-input" type="text" maxlength="120" placeholder="发一句聊天…" />
+              <button class="btn btn-jade btn-sm" type="submit">发送</button>
+            </form>
+          </div>
+        </aside>
+      </div>
+    </main>
+  </div>
+
+  <!-- Tile Inspector Modal -->
+  <div id="tile-modal" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <div class="modal-header" id="tile-modal-head">
+        <h2 id="tile-modal-title">地块详情</h2>
+        <button id="btn-close-tile" class="icon-btn" type="button">✕</button>
+      </div>
+      <div id="tile-modal-body" class="modal-body"></div>
+    </div>
+  </div>
+
+  <!-- Card Target Picker Modal -->
+  <div id="card-modal" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 id="card-modal-title">使用道具卡</h2>
+        <button id="btn-close-card" class="icon-btn" type="button">✕</button>
+      </div>
+      <div id="card-modal-body" class="modal-body"></div>
+    </div>
+  </div>
+
+  <!-- Rules Modal -->
+  <div id="rules-modal" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2>大富翁规则说明</h2>
+        <button id="btn-close-rules" class="icon-btn" type="button">✕</button>
+      </div>
+      <div class="modal-body rules-text">
+        <h3>核心玩法</h3>
+        <ul>
+          <li>支持 <strong>2–8 人</strong>联机或 AI 补位；掷两颗骰子顺时针前进，经过起点领 <strong>¥2000</strong>（停在起点额外 +¥1000）。</li>
+          <li>掷出豹子可再掷一次，连续三次豹子将直接送进拘留所。</li>
+          <li>现金为负时可出售房屋或抵押地产筹资；若仍无法还清则破产淘汰。</li>
+        </ul>
+        <h3>🏛️ 经典地产版</h3>
+        <ul>
+          <li>集齐同色街区全部地产后，空地租金翻倍且可加盖房屋（1–4 级房屋，5 级金酒店）。</li>
+          <li>抵押地产可得 50% 现金（抵押期间免收租金），赎回需 55%。</li>
+        </ul>
+        <h3>🎴 欢乐道具版</h3>
+        <ul>
+          <li>踩到自家地产即可直接加盖升级（集齐同色街区租金额外 +35%）。</li>
+          <li>开局获赠 2 张道具卡，过起点/抽机会命运/停免费休假均可补卡：<strong>遥控骰子、路障卡、免租护盾、强购卡、免费加盖卡、冬眠卡、均贫富卡、财神卡</strong>。</li>
+          <li>所有税费与罚款会累计到「免费休假」奖池，踩中即可全部领走！</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast-container" class="toast-container"></div>
+
+  <script type="module" src="/js/monopoly-app.js"></script>
+</body>
+</html>

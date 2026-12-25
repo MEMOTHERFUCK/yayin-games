@@ -309,6 +309,48 @@ function buildGameArtworkSvg(artId) {
       </svg>`;
   }
 
+  if (artId === 'monopoly') {
+    return `
+      <svg viewBox="0 0 360 150" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid slice">
+        <defs>
+          <radialGradient id="monoHallBg" cx="45%" cy="40%" r="78%">
+            <stop offset="0%" stop-color="#287a58"/>
+            <stop offset="100%" stop-color="#113c2b"/>
+          </radialGradient>
+        </defs>
+        <rect width="360" height="150" fill="url(#monoHallBg)"/>
+        <rect x="12" y="10" width="336" height="130" rx="12" fill="none" stroke="#f5d17a" stroke-opacity="0.52" stroke-width="1.8"/>
+        <g transform="translate(26,24)">
+          <rect x="0" y="0" width="66" height="102" rx="8" fill="#fbf8f2" stroke="#d9cebc" stroke-width="1.5"/>
+          <rect x="0" y="0" width="66" height="22" rx="8" fill="#c93832"/>
+          <text x="33" y="15" text-anchor="middle" fill="#fff" font-size="10.5" font-weight="700">外滩</text>
+          <text x="33" y="54" text-anchor="middle" font-size="22">🏨</text>
+          <text x="33" y="84" text-anchor="middle" fill="#5c5348" font-size="10.5" font-weight="700">¥2200</text>
+        </g>
+        <g transform="translate(102,24)">
+          <rect x="0" y="0" width="66" height="102" rx="8" fill="#fbf8f2" stroke="#d9cebc" stroke-width="1.5"/>
+          <rect x="0" y="0" width="66" height="22" rx="8" fill="#2d4799"/>
+          <text x="33" y="15" text-anchor="middle" fill="#fff" font-size="10.5" font-weight="700">金融街</text>
+          <text x="33" y="54" text-anchor="middle" font-size="22">🏛️</text>
+          <text x="33" y="84" text-anchor="middle" fill="#5c5348" font-size="10.5" font-weight="700">¥4000</text>
+        </g>
+        <g transform="translate(198,32)">
+          <rect x="0" y="0" width="44" height="44" rx="9" fill="#fffdf8" stroke="#c9ba9e" stroke-width="1.8"/>
+          <circle cx="12" cy="12" r="3.6" fill="#c93832"/><circle cx="32" cy="12" r="3.6" fill="#c93832"/>
+          <circle cx="22" cy="22" r="3.6" fill="#c93832"/>
+          <circle cx="12" cy="32" r="3.6" fill="#c93832"/><circle cx="32" cy="32" r="3.6" fill="#c93832"/>
+        </g>
+        <g transform="translate(256,42) rotate(12)">
+          <rect x="0" y="0" width="44" height="44" rx="9" fill="#fffdf8" stroke="#c9ba9e" stroke-width="1.8"/>
+          <circle cx="13" cy="13" r="3.5" fill="#211d18"/><circle cx="31" cy="13" r="3.5" fill="#211d18"/>
+          <circle cx="13" cy="22" r="3.5" fill="#211d18"/><circle cx="31" cy="22" r="3.5" fill="#211d18"/>
+          <circle cx="13" cy="31" r="3.5" fill="#211d18"/><circle cx="31" cy="31" r="3.5" fill="#211d18"/>
+        </g>
+        <rect x="194" y="98" width="140" height="28" rx="14" fill="rgba(255,255,255,0.14)" stroke="rgba(245,209,122,0.55)"/>
+        <text x="264" y="116" text-anchor="middle" fill="#f7d983" font-size="11.5" font-weight="700">2–8人 · 地产/欢乐双版</text>
+      </svg>`;
+  }
+
   // doudizhu (bamboo-jade felt table with 王炸 + 2 fan)
   return `
     <svg viewBox="0 0 360 150" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid slice">

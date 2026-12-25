@@ -203,6 +203,25 @@ export const GAMES = [
     supportsOnline: true,
     supportsLocal: true,
   },
+  {
+    id: 'monopoly',
+    name: '大富翁 · 锦绣商道',
+    shortName: '大富翁',
+    category: 'party',
+    categoryLabel: '好友同乐',
+    status: 'playable',
+    featured: false,
+    players: '2–8人联机 · AI补位',
+    duration: '10–25 分钟',
+    tags: ['经典地产版', '欢乐道具版', 'AI机器人补位', '2-8人房号开黑'],
+    description: '28 格精致城市地标棋盘，同时支持经典地产版与欢乐道具版（遥控骰子/路障/均贫富/财神卡），支持 2–8 人约战与 AI 自动补位。',
+    route: '/games/monopoly/',
+    seal: '富',
+    sealColor: '#c78a1d',
+    art: 'monopoly',
+    supportsOnline: true,
+    supportsLocal: true,
+  },
 ];
 
 export function getGameById(id) {

@@ -22,6 +22,7 @@ import { createDrawManager } from './server/draw-server.js';
 import { createZjhManager } from './server/zjh-server.js';
 import { createDdzManager } from './server/ddz-server.js';
 import { createTankManager } from './server/tank-server.js';
+import { createMonopolyManager } from './server/monopoly-server.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -54,6 +55,8 @@ const zjhRooms = new Map();
 const ddzRooms = new Map();
 /** @type {Map<string, any>} */
 const tankRooms = new Map();
+/** @type {Map<string, any>} */
+const monoRooms = new Map();
 
 function sanitizeText(input, maxLen) {
   if (typeof input !== 'string') return '';
@@ -72,7 +75,7 @@ function generateRoomCode() {
     for (let i = 0; i < ROOM_CODE_LENGTH; i += 1) {
       code += ROOM_CODE_ALPHABET[bytes[i] % ROOM_CODE_ALPHABET.length];
     }
-    if (!rooms.has(code) && !mjRooms.has(code) && !dgRooms.has(code) && !zjhRooms.has(code) && !ddzRooms.has(code) && !tankRooms.has(code)) return code;
+    if (!rooms.has(code) && !mjRooms.has(code) && !dgRooms.has(code) && !zjhRooms.has(code) && !ddzRooms.has(code) && !tankRooms.has(code) && !monoRooms.has(code)) return code;
   }
   return crypto.randomBytes(4).toString('hex').toUpperCase().slice(0, ROOM_CODE_LENGTH);
 }
@@ -550,7 +553,7 @@ function getOrCreateSseClient(token) {
 app.get('/api/health', (_req, res) => {
   res.json({
     status: 'ok',
-    activeRooms: rooms.size + mjRooms.size + dgRooms.size + zjhRooms.size + ddzRooms.size + tankRooms.size,
+    activeRooms: rooms.size + mjRooms.size + dgRooms.size + zjhRooms.size + ddzRooms.size + tankRooms.size + monoRooms.size,
     uptimeSec: Math.floor(process.uptime()),
   });
 });
@@ -573,7 +576,9 @@ app.get('/api/games/stats', (_req, res) => {
   if (ddzStats.rooms > 0) stats.doudizhu = ddzStats;
   const tankStats = tankManager.getOnlineStats();
   if (tankStats.rooms > 0) stats.tank = tankStats;
-  res.json({ stats, totalRooms: rooms.size + mjRooms.size + dgRooms.size + zjhRooms.size + ddzRooms.size + tankRooms.size });
+  const monoStats = monopolyManager.getOnlineStats();
+  if (monoStats.rooms > 0) stats.monopoly = monoStats;
+  res.json({ stats, totalRooms: rooms.size + mjRooms.size + dgRooms.size + zjhRooms.size + ddzRooms.size + tankRooms.size + monoRooms.size });
 });
 
 app.get('/api/rooms/:code', (req, res) => {
@@ -588,6 +593,8 @@ app.get('/api/rooms/:code', (req, res) => {
   if (ddzSummary) return res.json(ddzSummary);
   const tankSummary = tankManager.getRoomSummary(code);
   if (tankSummary) return res.json(tankSummary);
+  const monoSummary = monopolyManager.getRoomSummary(code);
+  if (monoSummary) return res.json(monoSummary);
   const room = rooms.get(code);
   if (!room) {
     return res.status(404).json({ exists: false, message: '未找到该房间，请核对六位房号' });
@@ -659,6 +666,8 @@ app.get('/api/events', (req, res) => {
     ddzManager.pushSseReconnect(ddzRooms.get(client.roomCode), client);
   } else if (client.roomCode && tankRooms.has(client.roomCode)) {
     tankManager.pushSseReconnect(tankRooms.get(client.roomCode), client);
+  } else if (client.roomCode && monoRooms.has(client.roomCode)) {
+    monopolyManager.pushSseReconnect(monoRooms.get(client.roomCode), client);
   }
 
   client.keepaliveTimer = setInterval(() => {
@@ -686,6 +695,8 @@ app.get('/api/events', (req, res) => {
         ddzManager.detachClient(snapshot, { voluntary: false });
       } else if (snapshot.roomCode && tankRooms.has(snapshot.roomCode)) {
         tankManager.detachClient(snapshot, { voluntary: false });
+      } else if (snapshot.roomCode && monoRooms.has(snapshot.roomCode)) {
+        monopolyManager.detachClient(snapshot, { voluntary: false });
       } else {
         detachClientFromRoom(snapshot, { voluntary: false });
       }
@@ -730,7 +741,9 @@ app.get('/', (req, res, next) => {
             ? 'doudizhu'
             : tankRooms.has(code)
               ? 'tank'
-              : (rooms.get(code)?.gameType || 'gomoku');
+              : monoRooms.has(code)
+                ? 'monopoly'
+                : (rooms.get(code)?.gameType || 'gomoku');
     return res.redirect(302, `/games/${gameType}/?room=${encodeURIComponent(code)}`);
   }
   return next();
@@ -754,6 +767,9 @@ app.use((req, res, next) => {
   }
   if (req.method === 'GET' && req.path === '/games/tank') {
     return res.redirect(301, '/games/tank/');
+  }
+  if (req.method === 'GET' && req.path === '/games/monopoly') {
+    return res.redirect(301, '/games/monopoly/');
   }
   return next();
 });
@@ -806,6 +822,14 @@ app.get('/games/tank/', (_req, res) => {
 
 app.get('/games/tank/{*splat}', (_req, res) => {
   res.sendFile(path.join(__dirname, 'public', 'games', 'tank', 'index.html'));
+});
+
+app.get('/games/monopoly/', (_req, res) => {
+  res.sendFile(path.join(__dirname, 'public', 'games', 'monopoly', 'index.html'));
+});
+
+app.get('/games/monopoly/{*splat}', (_req, res) => {
+  res.sendFile(path.join(__dirname, 'public', 'games', 'monopoly', 'index.html'));
 });
 
 app.get('/{*splat}', (_req, res) => {
@@ -873,6 +897,16 @@ const tankManager = createTankManager({
   isClientConnected,
 });
 
+const monopolyManager = createMonopolyManager({
+  roomsMap: monoRooms,
+  generateRoomCode,
+  sanitizeText,
+  normalizeRoomCode,
+  replyDirect,
+  sendToClient,
+  isClientConnected,
+});
+
 wss.on('connection', (ws) => {
   const client = {
     ws,
@@ -918,6 +952,8 @@ wss.on('connection', (ws) => {
       ddzManager.detachClient(client, { voluntary: false });
     } else if (client.roomCode && tankRooms.has(client.roomCode)) {
       tankManager.detachClient(client, { voluntary: false });
+    } else if (client.roomCode && monoRooms.has(client.roomCode)) {
+      monopolyManager.detachClient(client, { voluntary: false });
     } else {
       detachClientFromRoom(client, { voluntary: false });
     }
@@ -934,6 +970,8 @@ wss.on('connection', (ws) => {
       ddzManager.detachClient(client, { voluntary: false });
     } else if (client.roomCode && tankRooms.has(client.roomCode)) {
       tankManager.detachClient(client, { voluntary: false });
+    } else if (client.roomCode && monoRooms.has(client.roomCode)) {
+      monopolyManager.detachClient(client, { voluntary: false });
     } else {
       detachClientFromRoom(client, { voluntary: false });
     }
@@ -970,6 +1008,11 @@ function handleClientMessage(client, msg) {
 
   if (msg.type.startsWith('tank_')) {
     tankManager.handleMessage(client, msg);
+    return;
+  }
+
+  if (msg.type.startsWith('mono_')) {
+    monopolyManager.handleMessage(client, msg);
     return;
   }
 
@@ -1299,6 +1342,7 @@ const cleanupInterval = setInterval(() => {
   zjhManager.cleanupExpired();
   ddzManager.cleanupExpired();
   tankManager.cleanupExpired();
+  monopolyManager.cleanupExpired();
 }, 60_000);
 
 server.on('close', () => {
