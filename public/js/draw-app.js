@@ -315,6 +315,7 @@ function queueStrokePoint(pt) {
 
 ui.canvas.addEventListener('pointerdown', (e) => {
   if (!canDrawNow()) return;
+  if (e.pointerType === 'touch') e.preventDefault();
   ui.canvas.setPointerCapture?.(e.pointerId);
   const pt = getNormalizedPoint(e);
   const id = `s_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 6)}`;
@@ -335,6 +336,7 @@ ui.canvas.addEventListener('pointerdown', (e) => {
 
 ui.canvas.addEventListener('pointermove', (e) => {
   if (!state.isPointerDown || !state.activeStrokeObj) return;
+  if (e.pointerType === 'touch') e.preventDefault();
   const pt = getNormalizedPoint(e);
   const prev = state.activeStrokeObj.points[state.activeStrokeObj.points.length - 1];
   if (prev && Math.hypot(pt[0] - prev[0], pt[1] - prev[1]) < 0.0025) return;

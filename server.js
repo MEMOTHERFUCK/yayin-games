@@ -21,6 +21,7 @@ import { createMahjongManager } from './server/mahjong-server.js';
 import { createDrawManager } from './server/draw-server.js';
 import { createZjhManager } from './server/zjh-server.js';
 import { createDdzManager } from './server/ddz-server.js';
+import { createTankManager } from './server/tank-server.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -51,6 +52,8 @@ const dgRooms = new Map();
 const zjhRooms = new Map();
 /** @type {Map<string, any>} */
 const ddzRooms = new Map();
+/** @type {Map<string, any>} */
+const tankRooms = new Map();
 
 function sanitizeText(input, maxLen) {
   if (typeof input !== 'string') return '';
@@ -69,7 +72,7 @@ function generateRoomCode() {
     for (let i = 0; i < ROOM_CODE_LENGTH; i += 1) {
       code += ROOM_CODE_ALPHABET[bytes[i] % ROOM_CODE_ALPHABET.length];
     }
-    if (!rooms.has(code) && !mjRooms.has(code) && !dgRooms.has(code) && !zjhRooms.has(code) && !ddzRooms.has(code)) return code;
+    if (!rooms.has(code) && !mjRooms.has(code) && !dgRooms.has(code) && !zjhRooms.has(code) && !ddzRooms.has(code) && !tankRooms.has(code)) return code;
   }
   return crypto.randomBytes(4).toString('hex').toUpperCase().slice(0, ROOM_CODE_LENGTH);
 }
@@ -547,7 +550,7 @@ function getOrCreateSseClient(token) {
 app.get('/api/health', (_req, res) => {
   res.json({
     status: 'ok',
-    activeRooms: rooms.size + mjRooms.size + dgRooms.size + zjhRooms.size + ddzRooms.size,
+    activeRooms: rooms.size + mjRooms.size + dgRooms.size + zjhRooms.size + ddzRooms.size + tankRooms.size,
     uptimeSec: Math.floor(process.uptime()),
   });
 });
@@ -568,7 +571,9 @@ app.get('/api/games/stats', (_req, res) => {
   if (zjhStats.rooms > 0) stats.zjh = zjhStats;
   const ddzStats = ddzManager.getOnlineStats();
   if (ddzStats.rooms > 0) stats.doudizhu = ddzStats;
-  res.json({ stats, totalRooms: rooms.size + mjRooms.size + dgRooms.size + zjhRooms.size + ddzRooms.size });
+  const tankStats = tankManager.getOnlineStats();
+  if (tankStats.rooms > 0) stats.tank = tankStats;
+  res.json({ stats, totalRooms: rooms.size + mjRooms.size + dgRooms.size + zjhRooms.size + ddzRooms.size + tankRooms.size });
 });
 
 app.get('/api/rooms/:code', (req, res) => {
@@ -581,6 +586,8 @@ app.get('/api/rooms/:code', (req, res) => {
   if (zjhSummary) return res.json(zjhSummary);
   const ddzSummary = ddzManager.getRoomSummary(code);
   if (ddzSummary) return res.json(ddzSummary);
+  const tankSummary = tankManager.getRoomSummary(code);
+  if (tankSummary) return res.json(tankSummary);
   const room = rooms.get(code);
   if (!room) {
     return res.status(404).json({ exists: false, message: '未找到该房间，请核对六位房号' });
@@ -650,6 +657,8 @@ app.get('/api/events', (req, res) => {
     zjhManager.pushSseReconnect(zjhRooms.get(client.roomCode), client);
   } else if (client.roomCode && ddzRooms.has(client.roomCode)) {
     ddzManager.pushSseReconnect(ddzRooms.get(client.roomCode), client);
+  } else if (client.roomCode && tankRooms.has(client.roomCode)) {
+    tankManager.pushSseReconnect(tankRooms.get(client.roomCode), client);
   }
 
   client.keepaliveTimer = setInterval(() => {
@@ -675,6 +684,8 @@ app.get('/api/events', (req, res) => {
         zjhManager.detachClient(snapshot, { voluntary: false });
       } else if (snapshot.roomCode && ddzRooms.has(snapshot.roomCode)) {
         ddzManager.detachClient(snapshot, { voluntary: false });
+      } else if (snapshot.roomCode && tankRooms.has(snapshot.roomCode)) {
+        tankManager.detachClient(snapshot, { voluntary: false });
       } else {
         detachClientFromRoom(snapshot, { voluntary: false });
       }
@@ -717,7 +728,9 @@ app.get('/', (req, res, next) => {
           ? 'zjh'
           : ddzRooms.has(code)
             ? 'doudizhu'
-            : (rooms.get(code)?.gameType || 'gomoku');
+            : tankRooms.has(code)
+              ? 'tank'
+              : (rooms.get(code)?.gameType || 'gomoku');
     return res.redirect(302, `/games/${gameType}/?room=${encodeURIComponent(code)}`);
   }
   return next();
@@ -738,6 +751,9 @@ app.use((req, res, next) => {
   }
   if (req.method === 'GET' && req.path === '/games/doudizhu') {
     return res.redirect(301, '/games/doudizhu/');
+  }
+  if (req.method === 'GET' && req.path === '/games/tank') {
+    return res.redirect(301, '/games/tank/');
   }
   return next();
 });
@@ -782,6 +798,14 @@ app.get('/games/doudizhu/', (_req, res) => {
 
 app.get('/games/doudizhu/{*splat}', (_req, res) => {
   res.sendFile(path.join(__dirname, 'public', 'games', 'doudizhu', 'index.html'));
+});
+
+app.get('/games/tank/', (_req, res) => {
+  res.sendFile(path.join(__dirname, 'public', 'games', 'tank', 'index.html'));
+});
+
+app.get('/games/tank/{*splat}', (_req, res) => {
+  res.sendFile(path.join(__dirname, 'public', 'games', 'tank', 'index.html'));
 });
 
 app.get('/{*splat}', (_req, res) => {
@@ -839,6 +863,16 @@ const ddzManager = createDdzManager({
   isClientConnected,
 });
 
+const tankManager = createTankManager({
+  roomsMap: tankRooms,
+  generateRoomCode,
+  sanitizeText,
+  normalizeRoomCode,
+  replyDirect,
+  sendToClient,
+  isClientConnected,
+});
+
 wss.on('connection', (ws) => {
   const client = {
     ws,
@@ -882,6 +916,8 @@ wss.on('connection', (ws) => {
       zjhManager.detachClient(client, { voluntary: false });
     } else if (client.roomCode && ddzRooms.has(client.roomCode)) {
       ddzManager.detachClient(client, { voluntary: false });
+    } else if (client.roomCode && tankRooms.has(client.roomCode)) {
+      tankManager.detachClient(client, { voluntary: false });
     } else {
       detachClientFromRoom(client, { voluntary: false });
     }
@@ -896,6 +932,8 @@ wss.on('connection', (ws) => {
       zjhManager.detachClient(client, { voluntary: false });
     } else if (client.roomCode && ddzRooms.has(client.roomCode)) {
       ddzManager.detachClient(client, { voluntary: false });
+    } else if (client.roomCode && tankRooms.has(client.roomCode)) {
+      tankManager.detachClient(client, { voluntary: false });
     } else {
       detachClientFromRoom(client, { voluntary: false });
     }
@@ -904,7 +942,9 @@ wss.on('connection', (ws) => {
 
 function handleClientMessage(client, msg) {
   if (msg.type === 'ping') {
-    replyDirect(client, { type: 'pong', serverTime: Date.now() });
+    const reply = { type: 'pong', serverTime: Date.now() };
+    if (Number.isFinite(msg.clientTime)) reply.clientTime = msg.clientTime;
+    replyDirect(client, reply);
     return;
   }
 
@@ -925,6 +965,11 @@ function handleClientMessage(client, msg) {
 
   if (msg.type.startsWith('ddz_')) {
     ddzManager.handleMessage(client, msg);
+    return;
+  }
+
+  if (msg.type.startsWith('tank_')) {
+    tankManager.handleMessage(client, msg);
     return;
   }
 
@@ -1253,6 +1298,7 @@ const cleanupInterval = setInterval(() => {
   drawManager.cleanupExpired();
   zjhManager.cleanupExpired();
   ddzManager.cleanupExpired();
+  tankManager.cleanupExpired();
 }, 60_000);
 
 server.on('close', () => {

@@ -6,7 +6,7 @@
   "main": "server.js",
   "scripts": {
     "start": "node server.js",
-    "test": "node --test tests/engine.test.js tests/mahjong.test.js tests/draw.test.js tests/zjh.test.js tests/ddz.test.js"
+    "test": "node --test tests/engine.test.js tests/mahjong.test.js tests/draw.test.js tests/zjh.test.js tests/ddz.test.js tests/tank.test.js"
   },
   "dependencies": {
     "express": "^5.1.0",

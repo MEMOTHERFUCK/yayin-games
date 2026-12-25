@@ -184,6 +184,25 @@ export const GAMES = [
     supportsOnline: true,
     supportsLocal: true,
   },
+  {
+    id: 'tank',
+    name: '坦克大战 · 铁阵',
+    shortName: '坦克大战',
+    category: 'party',
+    categoryLabel: '好友同乐',
+    status: 'playable',
+    featured: false,
+    players: '1–4人联机 · 同屏双人',
+    duration: '3–10 分钟',
+    tags: ['双人组队', 'PVP对决', 'AI机器人补位', '半格砖墙'],
+    description: '复古沙盘坦克大战，支持双人组队守城（5关）、同屏本地双人及 1v1 / 2v2 PVP 基地对推与歼灭积分模式。',
+    route: '/games/tank/',
+    seal: '战',
+    sealColor: '#3b5b47',
+    art: 'tank',
+    supportsOnline: true,
+    supportsLocal: true,
+  },
 ];
 
 export function getGameById(id) {

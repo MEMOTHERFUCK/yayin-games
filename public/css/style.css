@@ -42,6 +42,7 @@ html, body {
   margin: 0;
   padding: 0;
   min-height: 100%;
+  max-width: 100%;
   background-color: var(--bg-paper);
   background-image:
     radial-gradient(circle at 12% 10%, rgba(255, 250, 238, 0.85), transparent 45%),
@@ -51,6 +52,12 @@ html, body {
   font-family: var(--font-sans);
   line-height: 1.5;
   -webkit-font-smoothing: antialiased;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  -webkit-tap-highlight-color: transparent;
+  overflow-x: hidden;
+  overflow-x: clip;
+  overscroll-behavior-y: contain;
 }
 
 button, input, select {
@@ -63,9 +70,15 @@ button, input, select {
 }
 
 .app-shell {
+  width: 100%;
+  max-width: 100%;
   min-height: 100vh;
+  min-height: 100dvh;
   display: flex;
   flex-direction: column;
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+  overflow-x: hidden;
+  overflow-x: clip;
 }
 
 /* Header */
@@ -77,8 +90,8 @@ button, input, select {
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  padding: 10px 20px;
-  background: rgba(246, 241, 232, 0.88);
+  padding: calc(10px + env(safe-area-inset-top, 0px)) max(20px, env(safe-area-inset-right, 0px)) 10px max(20px, env(safe-area-inset-left, 0px));
+  background: rgba(246, 241, 232, 0.92);
   backdrop-filter: blur(10px);
   border-bottom: 1px solid rgba(194, 178, 152, 0.55);
 }
@@ -1223,9 +1236,14 @@ input[type="text"]:focus {
 /* Responsive */
 @media (max-width: 960px) {
   .lobby-grid {
-    grid-template-columns: 1fr;
-    max-width: 480px;
+    grid-template-columns: minmax(0, 1fr);
+    max-width: min(480px, 100%);
     gap: 28px;
+  }
+
+  .lobby-hero, .lobby-panel {
+    min-width: 0;
+    max-width: 100%;
   }
 
   .lobby-hero {
@@ -1246,8 +1264,8 @@ input[type="text"]:focus {
   }
 
   .room-layout {
-    grid-template-columns: 1fr;
-    max-width: 640px;
+    grid-template-columns: minmax(0, 1fr);
+    max-width: min(640px, 100%);
   }
 
   .board-frame, .board-toolbar, .replay-bar {
@@ -1259,16 +1277,27 @@ input[type="text"]:focus {
   }
 }
 
-@media (max-width: 580px) {
+@media (max-width: 640px) {
   .site-header {
-    padding: 8px 12px;
+    padding: calc(8px + env(safe-area-inset-top, 0px)) max(12px, env(safe-area-inset-right, 0px)) 8px max(12px, env(safe-area-inset-left, 0px));
     flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .brand-name {
+    font-size: 16px;
   }
 
   .header-center {
     order: 3;
     width: 100%;
     justify-content: space-between;
+    gap: 6px;
+  }
+
+  .room-code-pill {
+    max-width: 100%;
+    overflow: hidden;
   }
 
   .room-meta-tags {
@@ -1279,16 +1308,111 @@ input[type="text"]:focus {
     padding: 16px 14px 32px;
   }
 
+  .hero-title, .hero-subtitle {
+    overflow-wrap: anywhere;
+  }
+
   .lobby-panel {
-    padding: 18px 16px;
+    padding: 16px 14px;
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+  }
+
+  .input-row, .join-row, .chat-form {
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  .lobby-panel input[type="text"],
+  .chat-form input[type="text"],
+  .field-input, .room-input, .chat-input {
+    width: 0;
+    flex: 1 1 0%;
+    min-width: 0;
+    font-size: 16px;
+  }
+
+  .segmented {
+    grid-auto-columns: minmax(0, 1fr);
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  .seg-btn {
+    min-width: 0;
+    padding: 6px 3px;
+    font-size: 12px;
+    white-space: normal;
+    line-height: 1.25;
   }
 
   .room-view {
-    padding: 10px 10px 24px;
+    padding: 8px 8px 24px;
+  }
+
+  .room-layout {
+    gap: 12px;
   }
 
   .board-frame {
-    padding: 7px;
+    padding: 6px;
+    border-radius: 8px;
+  }
+
+  .board-banner {
+    font-size: 12px;
+    padding: 6px 10px;
+    white-space: normal;
+    text-align: center;
+    border-radius: 14px;
+  }
+
+  .board-toolbar {
+    flex-wrap: wrap;
+    gap: 6px;
+    font-size: 12px;
+  }
+
+  .toolbar-status {
+    width: 100%;
+    margin-left: 0;
+  }
+
+  .side-panel {
+    padding: 12px;
+    gap: 10px;
+  }
+
+  .players-stack {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  .player-card {
+    grid-template-columns: 24px minmax(0, 1fr);
+    padding: 8px 9px;
+    gap: 7px;
+  }
+
+  .stone-badge {
+    width: 24px;
+    height: 24px;
+  }
+
+  .player-timer {
+    grid-column: 1 / -1;
+    justify-self: end;
+    font-size: 12px;
+  }
+
+  .action-grid {
+    gap: 8px;
+  }
+
+  .action-btn {
+    min-height: 38px;
   }
 
   .local-mode-row {
@@ -1297,5 +1421,9 @@ input[type="text"]:focus {
 
   #btn-start-hotseat {
     grid-column: 1 / -1;
+  }
+
+  .toast-container {
+    width: calc(100vw - 24px);
   }
 }

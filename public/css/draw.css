@@ -26,10 +26,17 @@ html, body {
   margin: 0;
   padding: 0;
   min-height: 100%;
+  max-width: 100%;
   background: var(--bg-paper);
   color: var(--ink);
   font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  -webkit-tap-highlight-color: transparent;
+  overflow-x: hidden;
+  overflow-x: clip;
+  overscroll-behavior-y: contain;
 }
 
 button, input, select {
@@ -47,9 +54,15 @@ a {
 }
 
 .dg-shell {
+  width: 100%;
+  max-width: 100%;
   min-height: 100vh;
+  min-height: 100dvh;
   display: flex;
   flex-direction: column;
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+  overflow-x: hidden;
+  overflow-x: clip;
 }
 
 /* Header */
@@ -61,7 +74,7 @@ a {
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  padding: 9px 18px;
+  padding: calc(9px + env(safe-area-inset-top, 0px)) max(18px, env(safe-area-inset-right, 0px)) 9px max(18px, env(safe-area-inset-left, 0px));
   background: rgba(246, 241, 232, 0.92);
   backdrop-filter: blur(10px);
   border-bottom: 1px solid rgba(194, 178, 152, 0.6);
@@ -1039,26 +1052,245 @@ input[type="text"]:focus, .dg-select:focus {
 /* Responsive */
 @media (max-width: 1060px) {
   .studio-layout {
-    grid-template-columns: 1fr;
-    max-width: 780px;
+    grid-template-columns: minmax(0, 1fr);
+    max-width: min(780px, 100%);
+  }
+
+  .easel-column {
+    order: 1;
+    min-width: 0;
+  }
+
+  .chat-panel {
+    order: 2;
+    height: 280px;
+    min-width: 0;
+  }
+
+  .players-panel {
+    order: 3;
+    min-width: 0;
   }
 
   .players-list {
     flex-direction: row;
     flex-wrap: wrap;
-  }
-
-  .chat-panel {
-    height: 290px;
+    max-height: none;
   }
 
   .dg-lobby-grid {
-    grid-template-columns: 1fr;
-    max-width: 480px;
+    grid-template-columns: minmax(0, 1fr);
+    max-width: min(480px, 100%);
     gap: 24px;
+  }
+
+  .lobby-hero, .lobby-card {
+    min-width: 0;
+    max-width: 100%;
   }
 
   .sketch-showcase {
     display: none;
+  }
+}
+
+@media (max-width: 720px) {
+  .dg-header {
+    flex-wrap: wrap;
+    padding: calc(8px + env(safe-area-inset-top, 0px)) max(12px, env(safe-area-inset-right, 0px)) 8px max(12px, env(safe-area-inset-left, 0px));
+    gap: 8px;
+  }
+
+  .dg-brand-name {
+    font-size: 15.5px;
+  }
+
+  .header-center {
+    order: 3;
+    width: 100%;
+    justify-content: space-between;
+    gap: 6px;
+  }
+
+  .meta-tag {
+    display: none;
+  }
+
+  .dg-lobby {
+    padding: 16px 12px 28px;
+  }
+
+  .hero-title, .hero-sub {
+    overflow-wrap: anywhere;
+  }
+
+  .lobby-card {
+    padding: 16px 14px;
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+  }
+
+  .row-gap {
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  .row-gap > * {
+    min-width: 0;
+  }
+
+  .lobby-card input[type="text"],
+  .lobby-card select,
+  .chat-form input[type="text"] {
+    width: 0;
+    flex: 1 1 0%;
+    min-width: 0;
+    font-size: 16px;
+  }
+
+  .lobby-card select {
+    width: 100%;
+  }
+
+  .form-row-two {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 8px;
+  }
+
+  .form-row-two > * {
+    min-width: 0;
+  }
+
+  .segmented {
+    grid-auto-columns: minmax(0, 1fr);
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  .seg-btn {
+    min-width: 0;
+    padding: 6px 2px;
+    font-size: 12px;
+    white-space: normal;
+    line-height: 1.25;
+  }
+
+  .btn-block {
+    white-space: normal;
+  }
+
+  .dg-studio {
+    padding: 8px 8px 18px;
+  }
+
+  .studio-layout {
+    gap: 10px;
+  }
+
+  .prompt-strip {
+    padding: 8px 10px;
+    gap: 8px;
+  }
+
+  .prompt-text {
+    font-size: 15px;
+  }
+
+  .timer-badge {
+    font-size: 15px;
+    min-width: 46px;
+    padding: 2px 8px;
+  }
+
+  .canvas-easel {
+    padding: 5px;
+    border-radius: 10px;
+  }
+
+  .canvas-overlay {
+    inset: 5px;
+    padding: 12px;
+    gap: 8px;
+  }
+
+  .overlay-title {
+    font-size: 19px;
+  }
+
+  .reveal-word {
+    font-size: 28px;
+  }
+
+  .word-choices-row {
+    gap: 8px;
+  }
+
+  .word-choice-btn {
+    min-width: 96px;
+    padding: 10px 12px;
+  }
+
+  .word-choice-btn strong {
+    font-size: 16px;
+  }
+
+  .draw-toolbar {
+    padding: 8px 8px;
+    gap: 8px;
+  }
+
+  .palette-row {
+    justify-content: center;
+    gap: 6px;
+  }
+
+  .color-swatch {
+    width: 28px;
+    height: 28px;
+  }
+
+  .tool-divider {
+    display: none;
+  }
+
+  .size-btn {
+    width: 34px;
+    height: 34px;
+  }
+
+  .tool-chip {
+    height: 34px;
+    padding: 0 11px;
+    font-size: 12.5px;
+  }
+
+  .chat-panel {
+    height: 230px;
+    padding: 10px;
+  }
+
+  .chat-form input[type="text"] {
+    height: 38px;
+  }
+
+  .players-panel {
+    padding: 10px;
+  }
+
+  .player-row {
+    flex: 1 1 135px;
+    padding: 6px 8px;
+  }
+
+  .toast-container {
+    width: calc(100vw - 24px);
+  }
+}
+
+@media (max-width: 480px) {
+  .form-row-two {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 10px;
   }
 }

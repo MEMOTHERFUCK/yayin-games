@@ -827,6 +827,7 @@ function cardIdFromEvent(e) {
 ui.myHandRow.addEventListener('pointerdown', (e) => {
   const id = cardIdFromEvent(e);
   if (!id) return;
+  if (e.pointerType === 'touch') e.preventDefault();
   state.dragActive = true;
   state.dragTargetSelected = !state.selectedIds.has(id);
   if (state.dragTargetSelected) state.selectedIds.add(id);
@@ -837,6 +838,7 @@ ui.myHandRow.addEventListener('pointerdown', (e) => {
 
 ui.myHandRow.addEventListener('pointermove', (e) => {
   if (!state.dragActive) return;
+  if (e.pointerType === 'touch') e.preventDefault();
   const id = cardIdFromEvent(e);
   if (!id) return;
   const has = state.selectedIds.has(id);
@@ -848,6 +850,9 @@ ui.myHandRow.addEventListener('pointermove', (e) => {
 });
 
 window.addEventListener('pointerup', () => {
+  state.dragActive = false;
+});
+window.addEventListener('pointercancel', () => {
   state.dragActive = false;
 });
 

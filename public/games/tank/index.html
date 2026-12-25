@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#f3ede2" />
+  <title>坦克大战 · 铁阵 · 雅弈游艺厅</title>
+  <meta name="description" content="免注册网页版坦克大战联机游戏，支持双人组队守城、同屏双人以及 1v1 / 2v2 PVP 基地对推与歼灭积分模式，含 AI 机器人补位。" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%233b5b47'/%3E%3Ctext x='32' y='44' text-anchor='middle' font-size='34' font-family='serif' font-weight='bold' fill='%23f4d17a'%3E%E6%88%98%3C/text%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;600;700&family=Noto+Serif+SC:wght@600;700;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/css/tank.css" />
+</head>
+<body>
+  <div class="tank-shell">
+    <!-- Header -->
+    <header class="tank-header">
+      <div class="header-left">
+        <a id="link-back-hall" href="/" class="icon-text-btn" title="返回游戏大厅">
+          <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
+          <span>游戏大厅</span>
+        </a>
+        <button type="button" id="btn-back-lobby" class="icon-text-btn hidden">
+          <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
+          <span>战局大厅</span>
+        </button>
+        <div class="tank-brand">
+          <span class="seal-mark">战</span>
+          <span class="tank-brand-name">坦克大战 · 铁阵</span>
+        </div>
+      </div>
+
+      <div id="room-header-info" class="header-center hidden">
+        <div class="room-code-pill">
+          <span class="room-label">房号</span>
+          <strong id="header-room-code">------</strong>
+          <button type="button" id="btn-copy-code" class="mini-btn">复制</button>
+          <button type="button" id="btn-copy-link" class="mini-btn mini-accent">邀友</button>
+        </div>
+        <span id="header-mode-tag" class="meta-tag">双人守城</span>
+      </div>
+
+      <div class="header-right">
+        <span id="conn-indicator" class="conn-pill hidden" title="实时往返延迟 (RTT)：<80ms 流畅 / 80–180ms 一般 / ≥180ms 偏高">
+          <span class="conn-dot"></span>
+          <span id="conn-text">已连接</span>
+          <span id="conn-ping" class="conn-ping hidden">--ms</span>
+        </span>
+        <button type="button" id="btn-rules" class="icon-btn" title="玩法说明" aria-label="玩法说明">?</button>
+        <button type="button" id="btn-sound" class="icon-btn" title="音效开关" aria-label="音效开关">音</button>
+      </div>
+    </header>
+
+    <!-- LOBBY -->
+    <main id="tank-lobby-view" class="tank-lobby">
+      <div class="tank-lobby-grid">
+        <section class="lobby-hero">
+          <h1 class="hero-title">铁阵交锋<br />协力突围</h1>
+          <p class="hero-sub">复古军工沙盘质感，26×26 精细半格砖墙破坏与转角滑移修正。支持双人组队闯关、同屏双人及 1v1 / 2v2 PVP 对决。</p>
+
+          <div class="hero-diorama" aria-hidden="true">
+            <svg viewBox="0 0 340 164" xmlns="http://www.w3.org/2000/svg">
+              <defs>
+                <radialGradient id="tankSand" cx="50%" cy="46%" r="72%">
+                  <stop offset="0%" stop-color="#4e5a42"/>
+                  <stop offset="100%" stop-color="#2c3525"/>
+                </radialGradient>
+              </defs>
+              <rect width="340" height="164" rx="14" fill="url(#tankSand)"/>
+              <rect x="6" y="6" width="328" height="152" rx="10" fill="none" stroke="#c89e4b" stroke-opacity="0.45" stroke-width="1.5"/>
+              <!-- Brick wall clusters -->
+              <g fill="#a94a31" stroke="#5b2416" stroke-width="1">
+                <rect x="28" y="34" width="24" height="12" rx="1"/><rect x="52" y="34" width="24" height="12" rx="1"/>
+                <rect x="28" y="46" width="24" height="12" rx="1"/><rect x="52" y="46" width="24" height="12" rx="1"/>
+                <rect x="264" y="102" width="24" height="12" rx="1"/><rect x="288" y="102" width="24" height="12" rx="1"/>
+                <rect x="264" y="114" width="24" height="12" rx="1"/><rect x="288" y="114" width="24" height="12" rx="1"/>
+                <rect x="148" y="70" width="22" height="12" rx="1"/><rect x="170" y="70" width="22" height="12" rx="1"/>
+              </g>
+              <!-- Steel plates -->
+              <g fill="#7a848c" stroke="#363e45" stroke-width="1.5">
+                <rect x="116" y="70" width="24" height="24" rx="2"/>
+                <rect x="200" y="70" width="24" height="24" rx="2"/>
+              </g>
+              <!-- Bush canopy -->
+              <g fill="#2e7043" fill-opacity="0.88">
+                <circle cx="48" cy="118" r="14"/><circle cx="66" cy="114" r="12"/><circle cx="62" cy="128" r="11"/>
+                <circle cx="282" cy="40" r="13"/><circle cx="298" cy="46" r="12"/>
+              </g>
+              <!-- Blue-Gold Tank (Team 0) -->
+              <g transform="translate(106,120)">
+                <rect x="-18" y="-16" width="9" height="32" rx="2" fill="#1e242a"/>
+                <rect x="9" y="-16" width="9" height="32" rx="2" fill="#1e242a"/>
+                <rect x="-11" y="-12" width="22" height="24" rx="4" fill="#2d6e96" stroke="#f2cb72" stroke-width="1.5"/>
+                <circle cx="0" cy="0" r="7" fill="#3f8cb8" stroke="#f2cb72" stroke-width="1.2"/>
+                <rect x="-2.5" y="-24" width="5" height="20" rx="1.5" fill="#f2cb72"/>
+              </g>
+              <!-- Crimson Tank (Team 1) -->
+              <g transform="translate(232,42) rotate(180)">
+                <rect x="-18" y="-16" width="9" height="32" rx="2" fill="#261614"/>
+                <rect x="9" y="-16" width="9" height="32" rx="2" fill="#261614"/>
+                <rect x="-11" y="-12" width="22" height="24" rx="4" fill="#9c2f34" stroke="#f4c27f" stroke-width="1.5"/>
+                <circle cx="0" cy="0" r="7" fill="#bf4347" stroke="#f4c27f" stroke-width="1.2"/>
+                <rect x="-2.5" y="-24" width="5" height="20" rx="1.5" fill="#f4c27f"/>
+              </g>
+              <!-- Tracer shells -->
+              <line x1="106" y1="90" x2="106" y2="58" stroke="#ffe194" stroke-width="3" stroke-linecap="round" stroke-dasharray="10 6"/>
+              <line x1="232" y1="72" x2="232" y2="104" stroke="#ff9a76" stroke-width="3" stroke-linecap="round" stroke-dasharray="10 6"/>
+            </svg>
+          </div>
+
+          <ul class="hero-points">
+            <li><span class="dot"></span>双人组队：5 张递增关卡，轻坦 / 速射 / 重甲 / 狙击 4 类敌军波次</li>
+            <li><span class="dot"></span>PVP 对决：1v1 / 2v2 基地对推与歼灭积分，60 秒钢板酥化破局</li>
+            <li><span class="dot"></span>强化星、护盾、冻结、铁锹加固、清屏爆破 5 大经典道具</li>
+          </ul>
+        </section>
+
+        <section class="lobby-card">
+          <div id="invite-banner" class="invite-banner hidden">
+            <div>
+              <div class="invite-eyebrow">受邀加入坦克战场</div>
+              <strong id="invite-room-code">------</strong>
+              <span id="invite-room-meta" class="invite-meta"></span>
+            </div>
+            <button type="button" id="btn-invite-dismiss" class="link-btn">取消</button>
+          </div>
+
+          <div class="form-group">
+            <label for="input-nickname">指挥官代号</label>
+            <div class="row-gap">
+              <input id="input-nickname" type="text" maxlength="16" placeholder="输入昵称" autocomplete="off" />
+              <button type="button" id="btn-random-name" class="btn btn-soft">换一个</button>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <span class="field-label">作战模式</span>
+            <div class="segmented" role="group" aria-label="作战模式">
+              <button type="button" class="seg-btn active" data-mode="coop">双人守城</button>
+              <button type="button" class="seg-btn" data-mode="pvp_base">PVP 基地</button>
+              <button type="button" class="seg-btn" data-mode="pvp_elim">PVP 歼灭</button>
+            </div>
+          </div>
+
+          <div class="form-row-two" id="pvp-options-row">
+            <div class="form-group" id="team-size-group">
+              <span class="field-label">PVP 规模</span>
+              <div class="segmented" role="group" aria-label="PVP 规模">
+                <button type="button" class="seg-btn active" data-size="1">1v1 单挑</button>
+                <button type="button" class="seg-btn" data-size="2">2v2 组队</button>
+              </div>
+            </div>
+            <div class="form-group" id="bo-group">
+              <span class="field-label">赛制</span>
+              <div class="segmented" role="group" aria-label="赛制">
+                <button type="button" class="seg-btn active" data-bo="1">BO1</button>
+                <button type="button" class="seg-btn" data-bo="3">BO3 抢2</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="form-row-two">
+            <div class="form-group">
+              <label for="select-map">战场地图</label>
+              <select id="select-map" class="map-select"></select>
+            </div>
+            <div class="form-group">
+              <span class="field-label">友军误伤</span>
+              <label class="checkbox-pill">
+                <input type="checkbox" id="chk-ff" />
+                <span>误伤定身 2s</span>
+              </label>
+            </div>
+          </div>
+
+          <button type="button" id="btn-solo-start" class="btn btn-olive btn-block">快速开战（AI 补位）</button>
+          <div class="row-gap">
+            <button type="button" id="btn-local-2p" class="btn btn-soft flex-1">同屏本地双人</button>
+            <button type="button" id="btn-create-room" class="btn btn-gold flex-1">创建好友房</button>
+          </div>
+
+          <div class="divider"><span>或凭房号入座</span></div>
+
+          <div class="form-group">
+            <div class="row-gap">
+              <input id="input-room-code" class="room-input" type="text" maxlength="40" placeholder="输入六位房号" spellcheck="false" autocomplete="off" />
+              <button type="button" id="btn-join-room" class="btn btn-ink">入座</button>
+            </div>
+            <p id="join-hint" class="field-hint"></p>
+          </div>
+        </section>
+      </div>
+    </main>
+
+    <!-- BATTLE VIEW -->
+    <main id="tank-battle-view" class="tank-battle-view hidden">
+      <div class="battle-layout">
+        <section class="field-stage" aria-label="坦克大战战场">
+          <div class="field-top-strip">
+            <span id="hud-stage-label" class="hud-badge">第 1 关 · 铁壁初阵</span>
+            <span id="hud-timer" class="hud-badge hud-gold">02:00</span>
+            <span id="hud-score-label" class="hud-badge">蓝金 0 : 0 朱红</span>
+            <span id="hud-alert-tag" class="hud-alert hidden">钢板已酥化</span>
+          </div>
+
+          <div class="canvas-frame" id="canvas-frame">
+            <canvas id="tank-canvas" width="624" height="624"></canvas>
+
+            <!-- Waiting Overlay -->
+            <div id="waiting-overlay" class="field-overlay hidden">
+              <h2 class="overlay-title">等待指挥官集结</h2>
+              <p class="overlay-sub">房号 <strong id="waiting-code">------</strong> · <span id="waiting-mode-desc">双人守城</span></p>
+              <div id="waiting-teams" class="waiting-teams"></div>
+              <div class="overlay-actions">
+                <button type="button" id="btn-switch-team" class="btn btn-soft hidden">切换阵营</button>
+                <button type="button" id="btn-wait-copy" class="btn btn-soft">复制邀请链接</button>
+                <button type="button" id="btn-fill-bots" class="btn btn-olive hidden">AI 补位开战</button>
+                <button type="button" id="btn-start-now" class="btn btn-gold hidden">直接开战</button>
+              </div>
+            </div>
+
+            <!-- Result Overlay -->
+            <div id="result-overlay" class="field-overlay hidden">
+              <div id="result-badge" class="result-badge">胜</div>
+              <h2 id="result-title" class="overlay-title">守城成功</h2>
+              <p id="result-sub" class="overlay-sub"></p>
+              <div id="result-stats" class="result-stats"></div>
+              <div class="overlay-actions">
+                <button type="button" id="btn-next-action" class="btn btn-gold">下一关</button>
+                <button type="button" id="btn-result-lobby" class="btn btn-soft">返回大厅</button>
+              </div>
+            </div>
+
+            <!-- Spectator Bar -->
+            <div id="spectator-bar" class="spectator-bar hidden">
+              <span>观战中</span>
+              <button type="button" id="btn-take-bot" class="mini-btn mini-accent hidden">接管 AI 席位</button>
+            </div>
+          </div>
+
+          <!-- Touch Controls (Mobile / narrow screens) -->
+          <div class="touch-controls" id="touch-controls" aria-label="触屏控制">
+            <div class="dpad" id="touch-dpad">
+              <div class="dpad-center" aria-hidden="true"></div>
+              <button type="button" class="pad-btn up" data-dir="up" aria-label="上">▲</button>
+              <button type="button" class="pad-btn left" data-dir="left" aria-label="左">◀</button>
+              <button type="button" class="pad-btn right" data-dir="right" aria-label="右">▶</button>
+              <button type="button" class="pad-btn down" data-dir="down" aria-label="下">▼</button>
+            </div>
+            <div class="fire-pad">
+              <button type="button" class="autofire-btn" id="touch-autofire" aria-pressed="false" aria-label="连发开关">连发</button>
+              <button type="button" class="fire-btn" id="touch-fire" aria-label="开火">开火</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- Right HUD Sidebar -->
+        <aside class="tank-side">
+          <div class="side-card" id="coop-enemies-card">
+            <div class="side-head"><span>敌军余量</span><strong id="enemy-count-num">14</strong></div>
+            <div id="enemy-icons-grid" class="enemy-icons-grid"></div>
+          </div>
+
+          <div class="side-card">
+            <div class="side-head"><span>战场名册</span><span id="series-score-tag" class="mini-tag hidden"></span></div>
+            <div id="roster-list" class="roster-list"></div>
+          </div>
+
+          <div class="side-card">
+            <div class="side-head"><span>操控与道具</span></div>
+            <p class="ctrl-hint" id="ctrl-hint">移动：<code>WASD</code> / <code>方向键</code>　开火：<code>空格</code> / <code>J</code></p>
+            <div class="powerup-legend">
+              <span><b class="pu-dot pu-star">★</b> 强化</span>
+              <span><b class="pu-dot pu-shield">盾</b> 护盾</span>
+              <span><b class="pu-dot pu-freeze">冻</b> 冻结</span>
+              <span><b class="pu-dot pu-shovel">锹</b> 加固</span>
+              <span><b class="pu-dot pu-bomb">爆</b> 清屏</span>
+            </div>
+          </div>
+
+          <div class="side-card chat-card" id="chat-card">
+            <div class="side-head"><span>军情通讯</span></div>
+            <div id="chat-messages" class="chat-messages" role="log" aria-live="polite"></div>
+            <div class="quick-phrases" id="quick-phrases">
+              <button type="button" class="phrase-chip" data-phrase="我守家，你去抢道具！">我守家</button>
+              <button type="button" class="phrase-chip" data-phrase="集火中路！">集火中路</button>
+              <button type="button" class="phrase-chip" data-phrase="掩护我！">掩护我</button>
+              <button type="button" class="phrase-chip" data-phrase="打得好！">打得好</button>
+            </div>
+            <form id="chat-form" class="chat-form">
+              <input id="input-chat" type="text" maxlength="100" placeholder="发送战况…" autocomplete="off" />
+              <button type="submit" class="btn btn-ink btn-sm">发</button>
+            </form>
+          </div>
+        </aside>
+      </div>
+    </main>
+
+    <!-- Rules Modal -->
+    <div id="rules-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="rules-title">
+      <div class="modal-card">
+        <div class="modal-header">
+          <h2 id="rules-title">坦克大战 · 铁阵 规则说明</h2>
+          <button type="button" id="btn-close-rules" class="icon-btn" aria-label="关闭">✕</button>
+        </div>
+        <div class="modal-body rules-text">
+          <h3>操作方式</h3>
+          <ul>
+            <li><strong>联机 / 单人</strong>：<code>WASD</code> 或 <code>↑↓←→</code> 移动，<code>空格</code> 或 <code>J</code> 开火。</li>
+            <li><strong>同屏本地双人</strong>：蓝金 P1 用 <code>WASD</code> + <code>J</code>（或 <code>空格</code>）；搭档/朱红 P2 用 <code>↑↓←→</code> + <code>Enter</code>（或 <code>.</code>）。</li>
+            <li>移动时自带<strong>转角自动滑移</strong>，贴墙转向更顺手。</li>
+          </ul>
+          <h3>模式说明</h3>
+          <ul>
+            <li><strong>双人守城</strong>：共 5 关，保护底部基地并全灭敌军；每第 4 台闪光红坦必掉道具。</li>
+            <li><strong>PVP 基地对推</strong>：1v1 或 2v2，摧毁对方基地获胜；60 秒后进入<strong>钢板酥化</strong>阶段，任意炮弹皆可击穿钢板。</li>
+            <li><strong>PVP 歼灭积分</strong>：90 秒内先达 5 杀或结束时领先一方获胜；中线定时空投道具。</li>
+          </ul>
+          <h3>道具一览</h3>
+          <p><strong>★强化星</strong>（1→4 级：基础 / 提速 / 双发 / 穿钢板）、<strong>🛡护盾</strong>（无敌）、<strong>⏱冻结</strong>（控场）、<strong>🧱铁锹</strong>（钢墙护家）、<strong>💣清屏</strong>（全灭敌军或炸开中线）。</p>
+        </div>
+      </div>
+    </div>
+
+    <div id="toast-container" class="toast-container" aria-live="assertive"></div>
+  </div>
+
+  <script type="module" src="/js/tank-app.js"></script>
+</body>
+</html>

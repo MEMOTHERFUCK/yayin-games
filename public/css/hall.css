@@ -36,6 +36,7 @@ html, body {
   margin: 0;
   padding: 0;
   min-height: 100%;
+  max-width: 100%;
   background-color: var(--bg-paper);
   background-image:
     radial-gradient(circle at 12% 8%, rgba(255, 251, 240, 0.9), transparent 46%),
@@ -45,6 +46,12 @@ html, body {
   font-family: var(--font-sans);
   line-height: 1.5;
   -webkit-font-smoothing: antialiased;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  -webkit-tap-highlight-color: transparent;
+  overflow-x: hidden;
+  overflow-x: clip;
+  overscroll-behavior-y: contain;
 }
 
 button, input {
@@ -62,9 +69,15 @@ a {
 }
 
 .hall-shell {
+  width: 100%;
+  max-width: 100%;
   min-height: 100vh;
+  min-height: 100dvh;
   display: flex;
   flex-direction: column;
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+  overflow-x: hidden;
+  overflow-x: clip;
 }
 
 /* Header */
@@ -76,8 +89,8 @@ a {
   align-items: center;
   justify-content: space-between;
   gap: 16px;
-  padding: 12px 28px;
-  background: rgba(246, 241, 232, 0.9);
+  padding: calc(12px + env(safe-area-inset-top, 0px)) max(28px, env(safe-area-inset-right, 0px)) 12px max(28px, env(safe-area-inset-left, 0px));
+  background: rgba(246, 241, 232, 0.92);
   backdrop-filter: blur(10px);
   border-bottom: 1px solid rgba(194, 178, 152, 0.55);
 }
@@ -838,8 +851,12 @@ a {
 /* Responsive */
 @media (max-width: 960px) {
   .hall-hero {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
     gap: 24px;
+  }
+
+  .hall-hero > * {
+    min-width: 0;
   }
 
   .games-grid {
@@ -850,22 +867,151 @@ a {
 @media (max-width: 640px) {
   .hall-header {
     flex-wrap: wrap;
-    padding: 10px 16px;
+    padding: calc(10px + env(safe-area-inset-top, 0px)) max(14px, env(safe-area-inset-right, 0px)) 10px max(14px, env(safe-area-inset-left, 0px));
     gap: 10px;
+  }
+
+  .hall-brand-text {
+    font-size: 17px;
+  }
+
+  .seal-mark {
+    width: 28px;
+    height: 28px;
+    font-size: 15px;
+  }
+
+  .nickname-pill {
+    height: 36px;
+    padding: 0 11px;
+    font-size: 12.5px;
+    max-width: 140px;
+  }
+
+  .nickname-pill span:last-child {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
 
   .quick-join-bar {
     order: 3;
     max-width: none;
     width: 100%;
+    padding: 4px 5px 4px 14px;
+  }
+
+  .quick-join-bar input {
+    width: 0;
+    flex: 1 1 0%;
+    min-width: 0;
+    font-size: 16px;
+    height: 32px;
+  }
+
+  .btn-quick-join {
+    height: 34px;
+    padding: 0 16px;
+    font-size: 13px;
   }
 
   .hall-main {
-    padding: 22px 16px 36px;
-    gap: 32px;
+    padding: 18px 14px 32px;
+    gap: 26px;
+  }
+
+  .hero-title {
+    font-size: clamp(26px, 7.2vw, 34px);
+    overflow-wrap: anywhere;
+  }
+
+  .hero-subtitle {
+    font-size: 14px;
+    line-height: 1.6;
+    overflow-wrap: anywhere;
+  }
+
+  .hero-meta-row {
+    gap: 7px;
+    font-size: 12.5px;
+  }
+
+  .featured-art {
+    height: 148px;
+  }
+
+  .featured-body {
+    padding: 14px 16px 16px;
+  }
+
+  .featured-footer {
+    flex-wrap: wrap;
+  }
+
+  .featured-footer .btn {
+    min-height: 40px;
+  }
+
+  .catalog-toolbar {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+  }
+
+  .section-heading {
+    font-size: 19px;
+  }
+
+  .category-tabs {
+    display: flex;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    width: 100%;
+    border-radius: 14px;
+  }
+
+  .category-tabs::-webkit-scrollbar {
+    display: none;
+  }
+
+  .cat-tab {
+    flex-shrink: 0;
+    padding: 7px 14px;
+    font-size: 13px;
   }
 
   .games-grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 14px;
+  }
+
+  .game-card-art {
+    height: 132px;
+  }
+
+  .game-card-body {
+    padding: 13px 14px 15px;
+  }
+
+  .game-card-footer .btn {
+    min-height: 38px;
+  }
+
+  .modal-backdrop {
+    padding: 14px;
+  }
+
+  .nick-input-row input {
+    width: 0;
+    flex: 1 1 0%;
+    min-width: 0;
+    font-size: 16px;
+    height: 42px;
+  }
+
+  .toast-container {
+    width: calc(100vw - 24px);
   }
 }

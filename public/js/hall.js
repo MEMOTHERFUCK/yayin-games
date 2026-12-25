@@ -265,6 +265,50 @@ function buildGameArtworkSvg(artId) {
       </svg>`;
   }
 
+  if (artId === 'tank') {
+    return `
+      <svg viewBox="0 0 360 150" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid slice">
+        <defs>
+          <radialGradient id="tankHallBg" cx="50%" cy="48%" r="78%">
+            <stop offset="0%" stop-color="#4e5c42"/>
+            <stop offset="100%" stop-color="#283121"/>
+          </radialGradient>
+        </defs>
+        <rect width="360" height="150" fill="url(#tankHallBg)"/>
+        <rect x="14" y="12" width="332" height="126" rx="12" fill="none" stroke="#d4af5c" stroke-opacity="0.45" stroke-width="1.8"/>
+        <g fill="#a44830" stroke="#5a2315" stroke-width="1">
+          <rect x="34" y="28" width="22" height="11"/><rect x="56" y="28" width="22" height="11"/>
+          <rect x="34" y="39" width="22" height="11"/><rect x="56" y="39" width="22" height="11"/>
+          <rect x="282" y="96" width="22" height="11"/><rect x="304" y="96" width="22" height="11"/>
+          <rect x="282" y="107" width="22" height="11"/><rect x="304" y="107" width="22" height="11"/>
+        </g>
+        <g fill="#7c8791" stroke="#363e45" stroke-width="1.4">
+          <rect x="132" y="64" width="24" height="24" rx="2"/>
+          <rect x="204" y="64" width="24" height="24" rx="2"/>
+        </g>
+        <g transform="translate(104,106)">
+          <rect x="-17" y="-15" width="8" height="30" rx="2" fill="#1e242a"/>
+          <rect x="9" y="-15" width="8" height="30" rx="2" fill="#1e242a"/>
+          <rect x="-10" y="-11" width="20" height="22" rx="3" fill="#2d6e96" stroke="#f2cb72" stroke-width="1.4"/>
+          <circle cx="0" cy="0" r="6.5" fill="#4290be" stroke="#f2cb72" stroke-width="1.2"/>
+          <rect x="-2.4" y="-22" width="4.8" height="18" rx="1" fill="#f2cb72"/>
+        </g>
+        <g transform="translate(256,42) rotate(180)">
+          <rect x="-17" y="-15" width="8" height="30" rx="2" fill="#261614"/>
+          <rect x="9" y="-15" width="8" height="30" rx="2" fill="#261614"/>
+          <rect x="-10" y="-11" width="20" height="22" rx="3" fill="#9c2f34" stroke="#f4c27f" stroke-width="1.4"/>
+          <circle cx="0" cy="0" r="6.5" fill="#c24646" stroke="#f4c27f" stroke-width="1.2"/>
+          <rect x="-2.4" y="-22" width="4.8" height="18" rx="1" fill="#f4c27f"/>
+        </g>
+        <line x1="104" y1="78" x2="104" y2="48" stroke="#ffe194" stroke-width="3" stroke-linecap="round" stroke-dasharray="9 6"/>
+        <line x1="256" y1="68" x2="256" y2="98" stroke="#ff9a76" stroke-width="3" stroke-linecap="round" stroke-dasharray="9 6"/>
+        <g fill="#2e7043" fill-opacity="0.86">
+          <circle cx="52" cy="112" r="13"/><circle cx="68" cy="108" r="11"/>
+          <circle cx="308" cy="36" r="12"/><circle cx="322" cy="44" r="10"/>
+        </g>
+      </svg>`;
+  }
+
   // doudizhu (bamboo-jade felt table with 王炸 + 2 fan)
   return `
     <svg viewBox="0 0 360 150" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid slice">
@@ -312,6 +356,7 @@ const ui = {
 
   btnEditNickname: document.getElementById('btn-edit-nickname'),
   nickLabel: document.getElementById('hall-nickname-label'),
+
   nicknameModal: document.getElementById('nickname-modal'),
   btnCloseNick: document.getElementById('btn-close-nick'),
   nicknameForm: document.getElementById('nickname-form'),

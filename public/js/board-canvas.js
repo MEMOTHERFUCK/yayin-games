@@ -80,6 +80,7 @@ export class GomokuBoardCanvas {
 
     if (this.interactive) {
       this._onPointerMove = (e) => {
+        if (e.pointerType === 'touch') return;
         const cell = this._pointToCell(e.clientX, e.clientY);
         const changed =
           (cell?.r ?? -1) !== (this.hoverCell?.r ?? -1) ||
@@ -98,6 +99,7 @@ export class GomokuBoardCanvas {
       this._onClick = (e) => {
         const cell = this._pointToCell(e.clientX, e.clientY);
         if (cell) {
+          this.hoverCell = null;
           this.onIntersectionClick(cell.r, cell.c);
         }
       };
@@ -236,7 +238,7 @@ export class GomokuBoardCanvas {
     const cx = this.gridOrigin + c * this.cellSize;
     const cy = this.gridOrigin + r * this.cellSize;
     const dist = Math.hypot(x - cx, y - cy);
-    if (dist > this.cellSize * 0.48) return null;
+    if (dist > this.cellSize * 0.52) return null;
     return { r, c };
   }
 
