@@ -42,6 +42,21 @@ test('canWin detects standard 4 melds + 1 pair, seven pairs, and thirteen orphan
   assert.equal(canWin(bad), false);
 });
 
+test('wildcard tile completes standard, seven-pairs, and thirteen-orphans hands', () => {
+  const options = { withHonors: true, allowSevenPairs: true, wildcardTile: '5s' };
+  const standard = ['1m', '2m', '3m', '4p', '5p', '6p', '7s', '8s', '9s', '2z', '2z', '2z', '1m', '5s'];
+  const sevenPairs = ['1m', '1m', '3m', '3m', '5p', '5p', '7s', '7s', '1z', '1z', '2z', '2z', '5z', '5s'];
+  const orphans = ['1m', '9m', '1p', '9p', '1s', '9s', '1z', '2z', '3z', '4z', '5z', '6z', '7z', '5s'];
+
+  assert.equal(canWin(standard, [], options), true);
+  assert.equal(canWin(sevenPairs, [], options), true);
+  assert.equal(canWin(orphans, [], options), true);
+  assert.ok(getWinningWaits(standard.slice(0, 13), [], options).length > 0);
+  const scored = scoreWinningHand({ concealedTiles: sevenPairs, melds: [], winType: 'zimo', options });
+  assert.ok(scored.tags.some((tag) => tag.label === '七对'));
+  assert.ok(scored.tags.some((tag) => tag.label === '癞子'));
+});
+
 test('getWinningWaits and scoreWinningHand compute waits and fans accurately', () => {
   const tenpai = ['1m', '2m', '3m', '4m', '5m', '6m', '7m', '8m', '9m', '2m', '2m', '3m', '4m'];
   // Wait on 2m/5m etc. Check pure suit detection

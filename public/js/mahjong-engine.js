@@ -194,9 +194,101 @@ export function isThirteenOrphans(concealedTiles, meldCount = 0) {
   return hasPair;
 }
 
+function wildcardCountIn(tiles, wildcardTile) {
+  if (!wildcardTile) return 0;
+  return tiles.reduce((count, tile) => count + (tile === wildcardTile ? 1 : 0), 0);
+}
+
+function findWildcardMelds(counts, wildcards, groupsLeft) {
+  if (groupsLeft === 0) return wildcards === 0 && counts.every((count) => count === 0);
+  const first = counts.findIndex((count) => count > 0);
+  if (first < 0) return wildcards >= groupsLeft * 3;
+
+  const tripletTake = Math.min(3, counts[first]);
+  const tripletNeed = 3 - tripletTake;
+  if (tripletNeed <= wildcards) {
+    const next = counts.slice();
+    next[first] -= tripletTake;
+    if (findWildcardMelds(next, wildcards - tripletNeed, groupsLeft - 1)) return true;
+  }
+
+  if (first < 27 && first % 9 <= 6) {
+    const next = counts.slice();
+    next[first] -= 1;
+    let need = 0;
+    for (const index of [first + 1, first + 2]) {
+      if (next[index] > 0) next[index] -= 1;
+      else need += 1;
+    }
+    if (need <= wildcards && findWildcardMelds(next, wildcards - need, groupsLeft - 1)) return true;
+  }
+  return false;
+}
+
+function isStandardWinWithWildcards(concealedTiles, meldCount, wildcardTile) {
+  if (!wildcardTile || concealedTiles.length % 3 !== 2) return false;
+  const wildcards = wildcardCountIn(concealedTiles, wildcardTile);
+  const counts = countTiles(concealedTiles);
+  counts[tileIndex(wildcardTile)] -= wildcards;
+  const groups = (concealedTiles.length - 2) / 3;
+  for (let pairIndex = 0; pairIndex < 34; pairIndex += 1) {
+    const pairCount = counts[pairIndex];
+    const pairNeed = Math.max(0, 2 - Math.min(2, pairCount));
+    if (pairNeed > wildcards) continue;
+    const next = counts.slice();
+    next[pairIndex] -= Math.min(2, pairCount);
+    if (findWildcardMelds(next, wildcards - pairNeed, groups)) return true;
+  }
+  if (wildcards >= 2 && findWildcardMelds(counts, wildcards - 2, groups)) return true;
+  return false;
+}
+
+function isSevenPairsWithWildcards(concealedTiles, meldCount, wildcardTile) {
+  if (!wildcardTile || meldCount > 0 || concealedTiles.length !== 14) return false;
+  const wildcards = wildcardCountIn(concealedTiles, wildcardTile);
+  const counts = countTiles(concealedTiles);
+  counts[tileIndex(wildcardTile)] -= wildcards;
+  let pairs = 0;
+  let singles = 0;
+  let quads = 0;
+  for (const count of counts) {
+    pairs += Math.floor(count / 2);
+    singles += count % 2;
+    if (count === 4) quads += 1;
+  }
+  if (singles > wildcards) return false;
+  pairs += singles + Math.floor((wildcards - singles) / 2);
+  if (pairs < 7) return false;
+  return quads > 0 ? 'luxury' : 'normal';
+}
+
+function isThirteenOrphansWithWildcards(concealedTiles, meldCount, wildcardTile) {
+  if (!wildcardTile || meldCount > 0 || concealedTiles.length !== 14) return false;
+  const wildcards = wildcardCountIn(concealedTiles, wildcardTile);
+  const counts = countTiles(concealedTiles);
+  counts[tileIndex(wildcardTile)] -= wildcards;
+  let missing = 0;
+  let pair = false;
+  for (const tile of TERMINAL_AND_HONOR) {
+    const count = counts[tileIndex(tile)];
+    if (count === 0) missing += 1;
+    else if (count === 2) pair = true;
+    else if (count > 2) return false;
+  }
+  for (let index = 0; index < 34; index += 1) {
+    if (!TERMINAL_AND_HONOR.includes(indexToTile(index)) && counts[index] > 0) return false;
+  }
+  return wildcards >= missing + (pair ? 0 : 1);
+}
+
 export function canWin(concealedTiles, melds = [], options = {}) {
   const allowSevenPairs = options.allowSevenPairs !== false;
   const withHonors = options.withHonors !== false;
+  if (options.wildcardTile) {
+    if (isStandardWinWithWildcards(concealedTiles, melds.length, options.wildcardTile)) return true;
+    if (allowSevenPairs && isSevenPairsWithWildcards(concealedTiles, melds.length, options.wildcardTile)) return true;
+    if (withHonors && isThirteenOrphansWithWildcards(concealedTiles, melds.length, options.wildcardTile)) return true;
+  }
   if (isStandardWin(concealedTiles)) return true;
   if (allowSevenPairs && isSevenPairs(concealedTiles, melds.length)) return true;
   if (withHonors && isThirteenOrphans(concealedTiles, melds.length)) return true;
@@ -272,14 +364,22 @@ export function scoreWinningHand({
 }) {
   const tags = [];
   let fan = 1; // 推倒胡底分 1
+  const wildcardTile = options.wildcardTile;
+  const wildcardCount = wildcardCountIn(concealedTiles, wildcardTile);
 
   const allTiles = concealedTiles.slice();
   for (const m of melds) {
     for (const t of m.tiles) allTiles.push(t);
   }
 
-  const thirteen = options.withHonors !== false && isThirteenOrphans(concealedTiles, melds.length);
-  const seven = options.allowSevenPairs !== false && isSevenPairs(concealedTiles, melds.length);
+  const thirteen = options.withHonors !== false && (
+    isThirteenOrphans(concealedTiles, melds.length) ||
+    isThirteenOrphansWithWildcards(concealedTiles, melds.length, wildcardTile)
+  );
+  const seven = options.allowSevenPairs !== false && (
+    isSevenPairs(concealedTiles, melds.length) ||
+    isSevenPairsWithWildcards(concealedTiles, melds.length, wildcardTile)
+  );
 
   if (thirteen) {
     tags.push({ label: '十三幺', bonus: 8 });
@@ -299,6 +399,7 @@ export function scoreWinningHand({
   const suitsUsed = new Set();
   let hasHonor = false;
   for (const t of allTiles) {
+    if (t === wildcardTile) continue;
     const p = parseTile(t);
     if (!p) continue;
     if (p.suit === 'z') hasHonor = true;
@@ -337,6 +438,8 @@ export function scoreWinningHand({
   if (tags.length === 0) {
     tags.push({ label: '平胡', bonus: 1 });
   }
+
+  if (wildcardCount > 0) tags.push({ label: '癞子', bonus: 0 });
 
   return { score: fan, tags };
 }

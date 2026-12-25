@@ -18,14 +18,24 @@ import {
   oppositeColor,
 } from './public/js/gomoku-engine.js';
 import { createMahjongManager } from './server/mahjong-server.js';
+import { createHexMahjongManager } from './server/hex-mahjong-server.js';
 import { createDrawManager } from './server/draw-server.js';
 import { createZjhManager } from './server/zjh-server.js';
 import { createDdzManager } from './server/ddz-server.js';
 import { createTankManager } from './server/tank-server.js';
 import { createMonopolyManager } from './server/monopoly-server.js';
+import { createXqManager } from './server/xiangqi-server.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
+
+// 兜底防护：单个连接的 ECONNRESET / EPIPE 等网络错误不应击穿整个游戏服务进程
+process.on('uncaughtException', (err) => {
+  console.error('Uncaught exception (kept alive):', err);
+});
+process.on('unhandledRejection', (err) => {
+  console.error('Unhandled rejection (kept alive):', err);
+});
 
 const PORT = Number(process.env.PORT) || 8080;
 const HOST = process.env.K_SERVICE ? '0.0.0.0' : '127.0.0.1';
@@ -47,6 +57,7 @@ const VALID_COLOR_PREFS = new Set(['black', 'white', 'random']);
 const rooms = new Map();
 /** @type {Map<string, any>} */
 const mjRooms = new Map();
+const hexRooms = new Map();
 /** @type {Map<string, any>} */
 const dgRooms = new Map();
 /** @type {Map<string, any>} */
@@ -57,6 +68,7 @@ const ddzRooms = new Map();
 const tankRooms = new Map();
 /** @type {Map<string, any>} */
 const monoRooms = new Map();
+const xqRooms = new Map();
 
 function sanitizeText(input, maxLen) {
   if (typeof input !== 'string') return '';
@@ -75,7 +87,7 @@ function generateRoomCode() {
     for (let i = 0; i < ROOM_CODE_LENGTH; i += 1) {
       code += ROOM_CODE_ALPHABET[bytes[i] % ROOM_CODE_ALPHABET.length];
     }
-    if (!rooms.has(code) && !mjRooms.has(code) && !dgRooms.has(code) && !zjhRooms.has(code) && !ddzRooms.has(code) && !tankRooms.has(code) && !monoRooms.has(code)) return code;
+    if (!rooms.has(code) && !mjRooms.has(code) && !hexRooms.has(code) && !dgRooms.has(code) && !zjhRooms.has(code) && !ddzRooms.has(code) && !tankRooms.has(code) && !monoRooms.has(code) && !xqRooms.has(code)) return code;
   }
   return crypto.randomBytes(4).toString('hex').toUpperCase().slice(0, ROOM_CODE_LENGTH);
 }
@@ -93,16 +105,28 @@ function isClientConnected(client) {
 
 function sendJson(ws, payload) {
   if (ws && ws.readyState === WebSocket.OPEN) {
-    ws.send(JSON.stringify(payload));
+    try {
+      ws.send(JSON.stringify(payload));
+    } catch {
+      /* 连接正在断开，忽略 */
+    }
   }
 }
 
 function sendToClient(client, payload) {
   if (!client) return;
   if (client.ws && client.ws.readyState === WebSocket.OPEN) {
-    client.ws.send(JSON.stringify(payload));
+    try {
+      client.ws.send(JSON.stringify(payload));
+    } catch {
+      /* 连接正在断开，忽略 */
+    }
   } else if (client.res && !client.res.writableEnded && !client.res.destroyed) {
-    client.res.write(`data: ${JSON.stringify(payload)}\n\n`);
+    try {
+      client.res.write(`data: ${JSON.stringify(payload)}\n\n`);
+    } catch {
+      /* SSE 流已断开，忽略 */
+    }
   }
 }
 
@@ -553,7 +577,7 @@ function getOrCreateSseClient(token) {
 app.get('/api/health', (_req, res) => {
   res.json({
     status: 'ok',
-    activeRooms: rooms.size + mjRooms.size + dgRooms.size + zjhRooms.size + ddzRooms.size + tankRooms.size + monoRooms.size,
+    activeRooms: rooms.size + mjRooms.size + hexRooms.size + dgRooms.size + zjhRooms.size + ddzRooms.size + tankRooms.size + monoRooms.size + xqRooms.size,
     uptimeSec: Math.floor(process.uptime()),
   });
 });
@@ -568,6 +592,8 @@ app.get('/api/games/stats', (_req, res) => {
   }
   const mjStats = mahjongManager.getOnlineStats();
   if (mjStats.rooms > 0) stats.mahjong = mjStats;
+  const hexStats = hexMahjongManager.getOnlineStats();
+  if (hexStats.rooms > 0) stats['hex-mahjong'] = hexStats;
   const dgStats = drawManager.getOnlineStats();
   if (dgStats.rooms > 0) stats.draw = dgStats;
   const zjhStats = zjhManager.getOnlineStats();
@@ -578,13 +604,17 @@ app.get('/api/games/stats', (_req, res) => {
   if (tankStats.rooms > 0) stats.tank = tankStats;
   const monoStats = monopolyManager.getOnlineStats();
   if (monoStats.rooms > 0) stats.monopoly = monoStats;
-  res.json({ stats, totalRooms: rooms.size + mjRooms.size + dgRooms.size + zjhRooms.size + ddzRooms.size + tankRooms.size + monoRooms.size });
+  const xqStats = xqManager.getOnlineStats();
+  if (xqStats.rooms > 0) stats.xiangqi = xqStats;
+  res.json({ stats, totalRooms: rooms.size + mjRooms.size + hexRooms.size + dgRooms.size + zjhRooms.size + ddzRooms.size + tankRooms.size + monoRooms.size + xqRooms.size });
 });
 
 app.get('/api/rooms/:code', (req, res) => {
   const code = normalizeRoomCode(req.params.code);
   const mjSummary = mahjongManager.getRoomSummary(code);
   if (mjSummary) return res.json(mjSummary);
+  const hexSummary = hexMahjongManager.getRoomSummary(code);
+  if (hexSummary) return res.json(hexSummary);
   const dgSummary = drawManager.getRoomSummary(code);
   if (dgSummary) return res.json(dgSummary);
   const zjhSummary = zjhManager.getRoomSummary(code);
@@ -595,6 +625,8 @@ app.get('/api/rooms/:code', (req, res) => {
   if (tankSummary) return res.json(tankSummary);
   const monoSummary = monopolyManager.getRoomSummary(code);
   if (monoSummary) return res.json(monoSummary);
+  const xqSummary = xqManager.getRoomSummary(code);
+  if (xqSummary) return res.json(xqSummary);
   const room = rooms.get(code);
   if (!room) {
     return res.status(404).json({ exists: false, message: '未找到该房间，请核对六位房号' });
@@ -628,6 +660,9 @@ app.get('/api/events', (req, res) => {
   res.setHeader('Connection', 'keep-alive');
   res.setHeader('X-Accel-Buffering', 'no');
   res.flushHeaders?.();
+  res.on('error', () => {
+    /* 客户端强制断开（RST/EPIPE）时忽略，交由 req close 清理 */
+  });
 
   const client = getOrCreateSseClient(token);
   if (client.keepaliveTimer) clearInterval(client.keepaliveTimer);
@@ -658,6 +693,8 @@ app.get('/api/events', (req, res) => {
     }
   } else if (client.roomCode && mjRooms.has(client.roomCode)) {
     mahjongManager.pushSseReconnect(mjRooms.get(client.roomCode), client);
+  } else if (client.roomCode && hexRooms.has(client.roomCode)) {
+    hexMahjongManager.pushSseReconnect(hexRooms.get(client.roomCode), client);
   } else if (client.roomCode && dgRooms.has(client.roomCode)) {
     drawManager.pushSseReconnect(dgRooms.get(client.roomCode), client);
   } else if (client.roomCode && zjhRooms.has(client.roomCode)) {
@@ -668,6 +705,8 @@ app.get('/api/events', (req, res) => {
     tankManager.pushSseReconnect(tankRooms.get(client.roomCode), client);
   } else if (client.roomCode && monoRooms.has(client.roomCode)) {
     monopolyManager.pushSseReconnect(monoRooms.get(client.roomCode), client);
+  } else if (client.roomCode && xqRooms.has(client.roomCode)) {
+    xqManager.pushSseReconnect(xqRooms.get(client.roomCode), client);
   }
 
   client.keepaliveTimer = setInterval(() => {
@@ -676,7 +715,12 @@ app.get('/api/events', (req, res) => {
       client.keepaliveTimer = null;
       return;
     }
-    res.write(': keepalive\n\n');
+    try {
+      res.write(': keepalive\n\n');
+    } catch {
+      clearInterval(client.keepaliveTimer);
+      client.keepaliveTimer = null;
+    }
   }, 15_000);
 
   req.on('close', () => {
@@ -687,6 +731,8 @@ app.get('/api/events', (req, res) => {
       client.res = null;
       if (snapshot.roomCode && mjRooms.has(snapshot.roomCode)) {
         mahjongManager.detachClient(snapshot, { voluntary: false });
+      } else if (snapshot.roomCode && hexRooms.has(snapshot.roomCode)) {
+        hexMahjongManager.detachClient(snapshot, { voluntary: false });
       } else if (snapshot.roomCode && dgRooms.has(snapshot.roomCode)) {
         drawManager.detachClient(snapshot, { voluntary: false });
       } else if (snapshot.roomCode && zjhRooms.has(snapshot.roomCode)) {
@@ -697,6 +743,8 @@ app.get('/api/events', (req, res) => {
         tankManager.detachClient(snapshot, { voluntary: false });
       } else if (snapshot.roomCode && monoRooms.has(snapshot.roomCode)) {
         monopolyManager.detachClient(snapshot, { voluntary: false });
+      } else if (snapshot.roomCode && xqRooms.has(snapshot.roomCode)) {
+        xqManager.detachClient(snapshot, { voluntary: false });
       } else {
         detachClientFromRoom(snapshot, { voluntary: false });
       }
@@ -733,6 +781,8 @@ app.get('/', (req, res, next) => {
   if (code.length >= 4) {
     const gameType = mjRooms.has(code)
       ? 'mahjong'
+      : hexRooms.has(code)
+        ? 'hex-mahjong'
       : dgRooms.has(code)
         ? 'draw'
         : zjhRooms.has(code)
@@ -741,9 +791,11 @@ app.get('/', (req, res, next) => {
             ? 'doudizhu'
             : tankRooms.has(code)
               ? 'tank'
-              : monoRooms.has(code)
-                ? 'monopoly'
-                : (rooms.get(code)?.gameType || 'gomoku');
+            : monoRooms.has(code)
+              ? 'monopoly'
+            : xqRooms.has(code)
+              ? 'xiangqi'
+              : (rooms.get(code)?.gameType || 'gomoku');
     return res.redirect(302, `/games/${gameType}/?room=${encodeURIComponent(code)}`);
   }
   return next();
@@ -755,6 +807,9 @@ app.use((req, res, next) => {
   }
   if (req.method === 'GET' && req.path === '/games/mahjong') {
     return res.redirect(301, '/games/mahjong/');
+  }
+  if (req.method === 'GET' && req.path === '/games/hex-mahjong') {
+    return res.redirect(301, '/games/hex-mahjong/');
   }
   if (req.method === 'GET' && req.path === '/games/draw') {
     return res.redirect(301, '/games/draw/');
@@ -770,6 +825,9 @@ app.use((req, res, next) => {
   }
   if (req.method === 'GET' && req.path === '/games/monopoly') {
     return res.redirect(301, '/games/monopoly/');
+  }
+  if (req.method === 'GET' && req.path === '/games/xiangqi') {
+    return res.redirect(301, '/games/xiangqi/');
   }
   return next();
 });
@@ -790,6 +848,14 @@ app.get('/games/mahjong/', (_req, res) => {
 
 app.get('/games/mahjong/{*splat}', (_req, res) => {
   res.sendFile(path.join(__dirname, 'public', 'games', 'mahjong', 'index.html'));
+});
+
+app.get('/games/hex-mahjong/', (_req, res) => {
+  res.sendFile(path.join(__dirname, 'public', 'games', 'hex-mahjong', 'index.html'));
+});
+
+app.get('/games/hex-mahjong/{*splat}', (_req, res) => {
+  res.sendFile(path.join(__dirname, 'public', 'games', 'hex-mahjong', 'index.html'));
 });
 
 app.get('/games/draw/', (_req, res) => {
@@ -832,6 +898,14 @@ app.get('/games/monopoly/{*splat}', (_req, res) => {
   res.sendFile(path.join(__dirname, 'public', 'games', 'monopoly', 'index.html'));
 });
 
+app.get('/games/xiangqi/', (_req, res) => {
+  res.sendFile(path.join(__dirname, 'public', 'games', 'xiangqi', 'index.html'));
+});
+
+app.get('/games/xiangqi/{*splat}', (_req, res) => {
+  res.sendFile(path.join(__dirname, 'public', 'games', 'xiangqi', 'index.html'));
+});
+
 app.get('/{*splat}', (_req, res) => {
   res.sendFile(path.join(__dirname, 'public', 'index.html'));
 });
@@ -849,6 +923,16 @@ function replyDirect(client, payload) {
 
 const mahjongManager = createMahjongManager({
   roomsMap: mjRooms,
+  generateRoomCode,
+  sanitizeText,
+  normalizeRoomCode,
+  replyDirect,
+  sendToClient,
+  isClientConnected,
+});
+
+const hexMahjongManager = createHexMahjongManager({
+  roomsMap: hexRooms,
   generateRoomCode,
   sanitizeText,
   normalizeRoomCode,
@@ -907,6 +991,16 @@ const monopolyManager = createMonopolyManager({
   isClientConnected,
 });
 
+const xqManager = createXqManager({
+  roomsMap: xqRooms,
+  generateRoomCode,
+  sanitizeText,
+  normalizeRoomCode,
+  replyDirect,
+  sendToClient,
+  isClientConnected,
+});
+
 wss.on('connection', (ws) => {
   const client = {
     ws,
@@ -944,6 +1038,8 @@ wss.on('connection', (ws) => {
   ws.on('close', () => {
     if (client.roomCode && mjRooms.has(client.roomCode)) {
       mahjongManager.detachClient(client, { voluntary: false });
+    } else if (client.roomCode && hexRooms.has(client.roomCode)) {
+      hexMahjongManager.detachClient(client, { voluntary: false });
     } else if (client.roomCode && dgRooms.has(client.roomCode)) {
       drawManager.detachClient(client, { voluntary: false });
     } else if (client.roomCode && zjhRooms.has(client.roomCode)) {
@@ -954,6 +1050,8 @@ wss.on('connection', (ws) => {
       tankManager.detachClient(client, { voluntary: false });
     } else if (client.roomCode && monoRooms.has(client.roomCode)) {
       monopolyManager.detachClient(client, { voluntary: false });
+    } else if (client.roomCode && xqRooms.has(client.roomCode)) {
+      xqManager.detachClient(client, { voluntary: false });
     } else {
       detachClientFromRoom(client, { voluntary: false });
     }
@@ -962,6 +1060,8 @@ wss.on('connection', (ws) => {
   ws.on('error', () => {
     if (client.roomCode && mjRooms.has(client.roomCode)) {
       mahjongManager.detachClient(client, { voluntary: false });
+    } else if (client.roomCode && hexRooms.has(client.roomCode)) {
+      hexMahjongManager.detachClient(client, { voluntary: false });
     } else if (client.roomCode && dgRooms.has(client.roomCode)) {
       drawManager.detachClient(client, { voluntary: false });
     } else if (client.roomCode && zjhRooms.has(client.roomCode)) {
@@ -972,6 +1072,8 @@ wss.on('connection', (ws) => {
       tankManager.detachClient(client, { voluntary: false });
     } else if (client.roomCode && monoRooms.has(client.roomCode)) {
       monopolyManager.detachClient(client, { voluntary: false });
+    } else if (client.roomCode && xqRooms.has(client.roomCode)) {
+      xqManager.detachClient(client, { voluntary: false });
     } else {
       detachClientFromRoom(client, { voluntary: false });
     }
@@ -988,6 +1090,11 @@ function handleClientMessage(client, msg) {
 
   if (msg.type.startsWith('mj_')) {
     mahjongManager.handleMessage(client, msg);
+    return;
+  }
+
+  if (msg.type.startsWith('hx_')) {
+    hexMahjongManager.handleMessage(client, msg);
     return;
   }
 
@@ -1013,6 +1120,11 @@ function handleClientMessage(client, msg) {
 
   if (msg.type.startsWith('mono_')) {
     monopolyManager.handleMessage(client, msg);
+    return;
+  }
+
+  if (msg.type.startsWith('xq_')) {
+    xqManager.handleMessage(client, msg);
     return;
   }
 
@@ -1338,11 +1450,13 @@ const cleanupInterval = setInterval(() => {
     }
   }
   mahjongManager.cleanupExpired();
+  hexMahjongManager.cleanupExpired();
   drawManager.cleanupExpired();
   zjhManager.cleanupExpired();
   ddzManager.cleanupExpired();
   tankManager.cleanupExpired();
   monopolyManager.cleanupExpired();
+  xqManager.cleanupExpired();
 }, 60_000);
 
 server.on('close', () => {

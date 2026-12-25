@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#11161a">
+  <title>海克斯麻将 · 雅弈游艺厅</title>
+  <link rel="stylesheet" href="../../css/hex-mahjong.css">
+  <script type="module" src="../../js/hex-mahjong-preview.js"></script>
+  <script type="module" src="../../js/hex-mahjong-live.js"></script>
+</head>
+<body>
+  <main class="shell">
+    <section class="table-frame" aria-label="海克斯麻将四人牌桌预览">
+      <div class="table" id="table">
+        <div class="felt-lines" aria-hidden="true"></div>
+        <button class="corner-button city-button" id="show-city" type="button" aria-haspopup="dialog">
+          <span class="city-icon" aria-hidden="true">✦</span><span><small>本局城邦</small><strong id="city-name">风牌补花</strong></span>
+        </button>
+        <div class="table-tools">
+          <span class="round-line">第 3 小局 <span aria-hidden="true">·</span> <span id="round-label">第 3 轮</span></span>
+          <button class="corner-button" id="live-room" type="button">实战房</button>
+          <button class="corner-button" id="choose-augment" type="button" hidden>预览选牌</button>
+        </div>
+        <div id="seats"></div>
+        <div id="rivers"></div>
+        <div class="compass">
+          <strong id="wall-count" aria-label="剩余 66 张">66</strong>
+        </div>
+        <div class="table-feed" id="table-feed" role="status" aria-live="polite"></div>
+
+        <div class="your-area">
+          <div class="play-controls">
+            <p class="hand-hint" id="hand-hint" aria-live="polite"></p>
+            <div class="buttons">
+              <button class="action active-skill" id="use-skill" type="button">
+                <span class="active-skill-icon" aria-hidden="true">⇄</span>
+                <span>单张换牌</span><small id="skill-uses">1 次</small>
+              </button>
+              <button class="action skill-action" id="kong" type="button">杠</button>
+              <button class="action action-primary" id="confirm-swap" type="button" hidden>确认换牌</button>
+            </div>
+          </div>
+          <div class="hand-prompts">
+            <div class="wait-hint" id="wait-hint" aria-live="polite" hidden></div>
+            <button class="action win-action" id="win" type="button" hidden>自摸</button>
+            <div class="live-actions" id="live-actions" hidden></div>
+          </div>
+          <div class="your-hand" id="hand" aria-label="你的手牌"></div>
+        </div>
+        <div class="table-bottom">
+          <button class="corner-button augments-button" data-augment-seat="south" type="button" aria-haspopup="dialog">
+            <span aria-hidden="true">◇</span> 我的海克斯 <span id="augment-count">2 / 3</span>
+          </button>
+          <div id="your-seat"></div>
+          <div class="flowers" id="flowers" aria-label="你的花牌"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <dialog id="city-dialog" aria-labelledby="city-title">
+    <div class="dialog-header">
+      <div><div class="section-kicker">本局城邦 · 全桌生效</div><h2 id="city-title">风牌补花</h2></div>
+      <form method="dialog"><button class="close-button" aria-label="关闭">×</button></form>
+    </div>
+    <p class="dialog-intro" id="city-description">起手风牌自动补花。后续获得的东、南、西、北可选择补花或打出，补花从牌墙尾摸一张。每朵花计 1 番。</p>
+  </dialog>
+
+  <dialog id="room-dialog" aria-labelledby="room-title">
+    <div class="dialog-header">
+      <div><div class="section-kicker">海克斯麻将 · 独立房间</div><h2 id="room-title">进入实战房</h2></div>
+      <form method="dialog"><button class="close-button" aria-label="关闭">×</button></form>
+    </div>
+    <p class="dialog-intro">创建好友房后可复制房号，单人开局会自动补齐 3 个 AI。</p>
+    <div class="room-launch-actions">
+      <button class="action action-primary" id="create-live-solo" type="button">单人开局</button>
+      <button class="action" id="create-live-room" type="button">创建好友房</button>
+      <button class="action" id="fill-live-room" type="button" hidden>AI 补位开局</button>
+    </div>
+    <div class="room-join-row">
+      <input id="live-room-code" maxlength="6" inputmode="text" placeholder="输入六位房号" aria-label="输入六位房号">
+      <button class="action" id="join-live-room" type="button">加入</button>
+      <button class="action" id="copy-live-link" type="button" hidden>复制邀请</button>
+    </div>
+    <p class="room-status" id="room-status" role="status" aria-live="polite"></p>
+  </dialog>
+
+  <dialog id="owned-augments-dialog" aria-labelledby="owned-augments-title">
+    <div class="dialog-header">
+      <h2 id="owned-augments-title">我的海克斯</h2>
+      <form method="dialog"><button class="close-button" aria-label="关闭">×</button></form>
+    </div>
+    <div id="augments-list"></div>
+  </dialog>
+
+  <dialog id="augment-dialog" aria-labelledby="augment-title">
+    <div class="dialog-header">
+      <div><div class="section-kicker">第 5 轮 · 加番池</div><h2 id="augment-title">选择 1 个海克斯</h2></div>
+      <form method="dialog"><button class="close-button" aria-label="关闭">×</button></form>
+    </div>
+    <p class="dialog-intro">选择后在本小局生效。<span id="augment-time">20 秒</span></p>
+    <div class="choices" id="augment-choices"></div>
+    <button class="action action-primary dialog-action" id="confirm-augment" type="button" disabled>确认选择</button>
+  </dialog>
+
+  <dialog id="scores-dialog" aria-labelledby="scores-title">
+    <div class="dialog-header">
+      <h2 id="scores-title">历史积分</h2>
+      <form method="dialog"><button class="close-button" aria-label="关闭">×</button></form>
+    </div>
+    <p class="dialog-intro">前 2 小局已结算，第 3 小局进行中。</p>
+    <div id="score-history"></div>
+  </dialog>
+
+  <dialog id="kong-dialog" aria-labelledby="kong-title">
+    <div class="dialog-header">
+      <div><div class="section-kicker">可选被动 · 海克斯</div><h2 id="kong-title">对家补杠</h2></div>
+      <form method="dialog"><button class="close-button" aria-label="关闭">×</button></form>
+    </div>
+    <p class="dialog-intro">从西家暗手抽 1 张作为杠后补牌。西家从牌墙尾补 1 张。</p>
+    <p class="dialog-intro" id="kong-time">5 秒后跳过</p>
+    <div class="kong-controls">
+      <button class="action" type="button" id="opposite-preview">预览西家视角</button>
+      <button class="action" type="button" id="skip-kong">普通补牌</button>
+      <button class="action action-primary" type="button" id="confirm-kong">发动对家补杠</button>
+    </div>
+  </dialog>
+
+  <dialog id="peng-dialog" aria-labelledby="peng-title">
+    <div class="dialog-header">
+      <div><div class="section-kicker">可选被动 · 海克斯</div><h2 id="peng-title">碰后插队</h2></div>
+      <form method="dialog"><button class="close-button" aria-label="关闭">×</button></form>
+    </div>
+    <p class="dialog-intro">额外摸打一张。插队打出的牌只允许胡，结束后恢复原顺序。</p>
+    <div class="kong-controls">
+      <button class="action" id="skip-peng-queue" type="button">跳过</button>
+      <button class="action action-primary" id="accept-peng-queue" type="button">插队摸打</button>
+    </div>
+  </dialog>
+
+  <dialog id="opposite-dialog" aria-labelledby="opposite-title">
+    <div class="dialog-header">
+      <div><div class="section-kicker">海克斯「对家补杠」</div><h2 id="opposite-title">西家视角</h2></div>
+      <form method="dialog"><button class="close-button" aria-label="关闭">×</button></form>
+    </div>
+    <div class="opposite-flow">
+      <div><div id="lost-tile"></div><span>被东家抽走</span></div>
+      <span aria-hidden="true">→</span>
+      <div><div id="replacement-tile"></div><span>从牌墙尾补入</span></div>
+    </div>
+    <p class="dialog-intro">这两张牌的变化会提示给西家。</p>
+  </dialog>
+</body>
+</html>

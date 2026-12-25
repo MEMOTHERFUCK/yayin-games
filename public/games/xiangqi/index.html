@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>中国象棋 · 雅弈游艺厅</title>
+  <meta name="description" content="免注册网页版中国象棋，棋盘 2D 摆正、棋子 2.5D 立体呈现，支持六位房号好友约战、AI 补位、将军特效、悔棋求和与逐手复盘。" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%23963428'/%3E%3Ctext x='32' y='44' text-anchor='middle' font-size='34' font-family='serif' font-weight='bold' fill='%23f7e6c4'%3E%E5%B0%86%3C/text%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;600;700&family=Noto+Serif+SC:wght@600;700;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/css/xiangqi.css" />
+</head>
+<body>
+  <div class="xq-shell">
+    <!-- Header -->
+    <header class="xq-header">
+      <div class="header-left">
+        <a href="/" class="icon-text-btn" title="返回游戏大厅">
+          <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
+          <span>游戏大厅</span>
+        </a>
+        <button type="button" id="btn-back-lobby" class="icon-text-btn hidden">
+          <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
+          <span>棋室大厅</span>
+        </button>
+        <div class="xq-brand">
+          <span class="seal-mark">将</span>
+          <span class="xq-brand-name">中国象棋</span>
+        </div>
+      </div>
+
+      <div id="room-header-info" class="header-center hidden">
+        <div class="room-code-pill">
+          <span class="room-label">房号</span>
+          <strong id="header-room-code">------</strong>
+          <button type="button" id="btn-copy-code" class="mini-btn">复制</button>
+          <button type="button" id="btn-copy-link" class="mini-btn mini-accent">邀友</button>
+        </div>
+        <span id="header-rule-tag" class="meta-tag">红先黑后 · 不限时</span>
+      </div>
+
+      <div class="header-right">
+        <span id="conn-indicator" class="conn-pill hidden">
+          <span class="conn-dot"></span>
+          <span id="conn-text">已连接</span>
+        </span>
+        <button type="button" id="btn-settings" class="icon-btn" title="特效与音效设置" aria-label="设置">设</button>
+        <button type="button" id="btn-rules" class="icon-btn" title="规则说明" aria-label="规则说明">?</button>
+        <button type="button" id="btn-sound" class="icon-btn" title="音效开关" aria-label="音效开关">音</button>
+      </div>
+    </header>
+
+    <!-- LOBBY -->
+    <main id="xq-lobby" class="xq-lobby">
+      <div class="xq-lobby-grid">
+        <section class="lobby-hero">
+          <h1 class="hero-title">楚河汉界<br />纹枰论道</h1>
+          <p class="hero-sub">九路十道经典中国象棋，棋盘 2D 摆正、棋子 2.5D 立体呈现。免注册凭六位房号约战，将军绝杀瞬间全屏特效，支持 AI 补位与逐手复盘。</p>
+          <ul class="hero-points">
+            <li><span class="dot"></span>完整规则：蹩马腿、塞象眼、白脸将、长将判负、困毙判负</li>
+            <li><span class="dot"></span>棋盘 2D 摆正 · 棋子 2.5D 立体 · 吃子击飞、炮弹弹道、将军印章特效</li>
+            <li><span class="dot"></span>房号联机 · AI 补位可接管 · 断线重连 · 中文棋谱复盘</li>
+          </ul>
+        </section>
+
+        <section class="lobby-card">
+          <div id="invite-banner" class="invite-banner hidden">
+            <div>
+              <div class="invite-eyebrow">受邀加入象棋棋室</div>
+              <strong id="invite-room-code">------</strong>
+            </div>
+            <button type="button" id="btn-invite-dismiss" class="link-btn">取消</button>
+          </div>
+
+          <div class="form-group">
+            <label for="input-nickname">对弈昵称</label>
+            <div class="row-gap">
+              <input id="input-nickname" type="text" maxlength="16" placeholder="输入昵称" autocomplete="off" />
+              <button type="button" id="btn-random-nick" class="btn btn-soft">换一个</button>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label>好友房号联机</label>
+            <div class="row-gap">
+              <select id="select-color" aria-label="执子偏好">
+                <option value="red">执红先行</option>
+                <option value="black">执黑后行</option>
+                <option value="random" selected>随机执子</option>
+              </select>
+              <select id="select-time" aria-label="每步时限">
+                <option value="0" selected>不限时</option>
+                <option value="30">每步 30 秒</option>
+                <option value="60">每步 60 秒</option>
+                <option value="90">每步 90 秒</option>
+              </select>
+            </div>
+            <button type="button" id="btn-create-room" class="btn btn-primary btn-block">创建对局棋室</button>
+            <div class="row-gap join-row">
+              <input id="input-room-code" type="text" maxlength="8" placeholder="输入六位房号" autocomplete="off" spellcheck="false" />
+              <button type="button" id="btn-join-room" class="btn btn-soft">加入棋室</button>
+            </div>
+          </div>
+
+          <div class="form-divider"><span>单机试炼</span></div>
+
+          <div class="form-group">
+            <div class="row-gap">
+              <select id="select-ai-level" aria-label="AI 难度">
+                <option value="easy">入门 · 新手上路</option>
+                <option value="medium" selected>进阶 · 棋友过招</option>
+                <option value="hard">大师 · 深算七步</option>
+              </select>
+              <select id="select-ai-side" aria-label="执子">
+                <option value="red" selected>我执红先行</option>
+                <option value="black">我执黑后行</option>
+              </select>
+            </div>
+            <button type="button" id="btn-start-ai" class="btn btn-primary btn-block">人机试炼</button>
+            <button type="button" id="btn-local-2p" class="btn btn-soft btn-block">双人同屏对弈</button>
+          </div>
+        </section>
+      </div>
+    </main>
+
+    <!-- TABLE -->
+    <main id="xq-table" class="xq-table hidden">
+      <div class="xq-stage">
+        <!-- 左侧：对手席 + 棋谱 -->
+        <aside class="xq-side xq-side-left">
+          <div id="seat-top" class="seat-card seat-top">
+            <div class="seat-avatar" id="seat-top-avatar">将</div>
+            <div class="seat-info">
+              <strong id="seat-top-name">等待对手</strong>
+              <span id="seat-top-sub" class="seat-sub">—</span>
+            </div>
+            <div class="seat-timer" id="seat-top-timer"></div>
+          </div>
+          <div class="tray-wrap">
+            <span class="tray-label">对方战获</span>
+            <div id="tray-top" class="xq-tray"></div>
+          </div>
+          <div class="panel move-panel">
+            <h3 class="panel-title">棋谱</h3>
+            <div id="move-list-body" class="move-list"><div class="move-empty">对局开始后记录中文棋谱</div></div>
+          </div>
+        </aside>
+
+        <!-- 中央：棋台 -->
+        <section class="xq-board-zone">
+          <div id="board-outer" class="board-outer">
+            <div id="xq-scene" class="xq-scene">
+              <div id="xq-plane" class="xq-plane">
+                <svg id="board-svg" class="xq-board-svg" viewBox="0 0 880 980" preserveAspectRatio="none" aria-hidden="true"></svg>
+                <div id="pieces-layer" class="xq-layer xq-pieces-layer"></div>
+                <div id="hint-layer" class="xq-layer xq-hint-layer"></div>
+                <div id="fx-layer" class="xq-layer xq-fx-layer"></div>
+              </div>
+              <div id="overlay-fx" class="xq-overlay-fx"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 右侧：本方席 + 操作 + 聊天 -->
+        <aside class="xq-side xq-side-right">
+          <div id="seat-bottom" class="seat-card seat-bottom">
+            <div class="seat-avatar" id="seat-bottom-avatar">帅</div>
+            <div class="seat-info">
+              <strong id="seat-bottom-name">—</strong>
+              <span id="seat-bottom-sub" class="seat-sub">—</span>
+            </div>
+            <div class="seat-timer" id="seat-bottom-timer"></div>
+          </div>
+          <div class="tray-wrap">
+            <span class="tray-label">我的战获</span>
+            <div id="tray-bottom" class="xq-tray"></div>
+          </div>
+          <div class="action-bar">
+            <button type="button" id="btn-add-bot" class="btn btn-soft hidden">AI 补位</button>
+            <button type="button" id="btn-undo" class="btn btn-soft">悔棋</button>
+            <button type="button" id="btn-draw" class="btn btn-soft">求和</button>
+            <button type="button" id="btn-resign" class="btn btn-danger">认负</button>
+            <button type="button" id="btn-rematch" class="btn btn-primary hidden">再来一局</button>
+          </div>
+          <div class="panel chat-panel">
+            <h3 class="panel-title">棋友聊天</h3>
+            <div class="chat-chips">
+              <button type="button" class="chat-chip" data-text="好棋！">好棋！</button>
+              <button type="button" class="chat-chip" data-text="让我想想">让我想想</button>
+              <button type="button" class="chat-chip" data-text="承让了">承让了</button>
+              <button type="button" class="chat-chip" data-text="再来！">再来！</button>
+            </div>
+            <div id="chat-body" class="chat-body"></div>
+            <div class="row-gap chat-input-row">
+              <input id="chat-input" type="text" maxlength="100" placeholder="说点什么…" autocomplete="off" />
+              <button type="button" id="btn-chat-send" class="btn btn-soft">发送</button>
+            </div>
+          </div>
+        </aside>
+      </div>
+
+      <!-- 悔棋/求和请求横幅 -->
+      <div id="request-banner" class="request-banner hidden">
+        <span id="request-banner-text"></span>
+        <div class="row-gap">
+          <button type="button" id="btn-request-accept" class="btn btn-primary">同意</button>
+          <button type="button" id="btn-request-decline" class="btn btn-soft">婉拒</button>
+        </div>
+      </div>
+
+      <!-- 终局结算 -->
+      <div id="result-overlay" class="result-overlay hidden">
+        <div class="result-card">
+          <div id="result-seal" class="result-seal">胜</div>
+          <h2 id="result-title">红方获胜</h2>
+          <p id="result-desc" class="result-desc"></p>
+          <p id="result-score" class="result-score"></p>
+          <div class="row-gap result-actions">
+            <button type="button" id="btn-rematch-2" class="btn btn-primary">再来一局</button>
+            <button type="button" id="btn-review" class="btn btn-soft">复盘回放</button>
+            <button type="button" id="btn-result-hall" class="btn btn-soft">返回棋室大厅</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 复盘控制条 -->
+      <div id="replay-bar" class="replay-bar hidden">
+        <button type="button" id="btn-replay-exit" class="mini-btn">退出复盘</button>
+        <button type="button" id="btn-replay-first" class="mini-btn">⏮</button>
+        <button type="button" id="btn-replay-prev" class="mini-btn">◀</button>
+        <button type="button" id="btn-replay-play" class="mini-btn mini-accent">▶ 自动</button>
+        <button type="button" id="btn-replay-next" class="mini-btn">▶</button>
+        <button type="button" id="btn-replay-last" class="mini-btn">⏭</button>
+        <span id="replay-progress" class="replay-progress">0 / 0</span>
+      </div>
+    </main>
+
+    <!-- 规则弹窗 -->
+    <div id="rules-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="rules-title">
+      <div class="modal-card">
+        <div class="modal-header">
+          <h2 id="rules-title">中国象棋 · 规则速览</h2>
+          <button type="button" id="btn-close-rules" class="icon-close-btn" aria-label="关闭">✕</button>
+        </div>
+        <div class="modal-body rules-body">
+          <p>红先黑后，每次走一枚棋子，先将死或困毙对方者胜。</p>
+          <ul>
+            <li><strong>帅 / 将</strong>：九宫内横竖走一步，将帅不可照面（白脸将）。</li>
+            <li><strong>仕 / 士</strong>：九宫内沿斜线走一步。</li>
+            <li><strong>相 / 象</strong>：走田字，塞象眼不可走，不得过河。</li>
+            <li><strong>马</strong>：走日字，蹩马腿不可走。</li>
+            <li><strong>车</strong>：横竖任意距离。</li>
+            <li><strong>炮</strong>：走法同车，吃子必须隔一个「炮架」。</li>
+            <li><strong>兵 / 卒</strong>：过河前只能前进，过河后可横走，不能后退。</li>
+          </ul>
+          <p class="rules-note">判负：被将死 / 困毙 / 长将（连续 5 步将军） / 超时 / 认负。判和：三次重复局面、六十回合无吃子、协议求和。</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- 设置弹窗 -->
+    <div id="settings-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="settings-title">
+      <div class="modal-card modal-card-sm">
+        <div class="modal-header">
+          <h2 id="settings-title">画面与音效</h2>
+          <button type="button" id="btn-close-settings" class="icon-close-btn" aria-label="关闭">✕</button>
+        </div>
+        <div class="modal-body settings-body">
+          <label class="switch-row">
+            <span>吃子 / 将军特效</span>
+            <input type="checkbox" id="toggle-fx" checked />
+          </label>
+          <label class="switch-row">
+            <span>音效</span>
+            <input type="checkbox" id="toggle-sound" checked />
+          </label>
+          <p class="settings-note">系统开启「减少动态效果」时，特效会自动降级为淡入淡出。</p>
+        </div>
+      </div>
+    </div>
+
+    <div id="toast-container" class="toast-container" aria-live="assertive"></div>
+  </div>
+
+  <script type="module" src="/js/xq-app.js"></script>
+</body>
+</html>
