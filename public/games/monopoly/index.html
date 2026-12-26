@@ -190,69 +190,71 @@
           <!-- Compact Player Strip for Mobile -->
           <div id="mobile-players-strip" class="mobile-players-strip"></div>
 
-          <div class="board-frame">
-            <div id="mono-board" class="mono-board">
-              <!-- 28 tiles rendered via JS -->
-              <!-- Center Plaza -->
-              <div class="board-center">
-                <div class="center-top-bar">
-                  <span id="center-mode-pill" class="center-pill">欢乐道具版</span>
-                  <span id="center-round-pill" class="center-pill">第 1 / 40 轮</span>
-                  <span id="center-jackpot-pill" class="center-pill jackpot-pill hidden">🏖️ 奖池 ¥1000</span>
-                </div>
-
-                <!-- Turn & Dice Stage -->
-                <div class="center-main">
-                  <div id="turn-banner" class="turn-banner">准备开局</div>
-
-                  <div id="dice-stage" class="dice-stage">
-                    <div id="die-1" class="die" data-val="6"></div>
-                    <div id="die-2" class="die" data-val="6"></div>
+          <div class="board-frame-wrap">
+            <div class="board-frame">
+              <div id="mono-board" class="mono-board">
+                <!-- 28 tiles rendered via JS -->
+                <!-- Center Plaza -->
+                <div class="board-center">
+                  <div class="center-top-bar">
+                    <span id="center-mode-pill" class="center-pill">欢乐道具版</span>
+                    <span id="center-round-pill" class="center-pill">第 1 / 40 轮</span>
+                    <span id="center-jackpot-pill" class="center-pill jackpot-pill hidden">🏖️ 奖池 ¥1000</span>
                   </div>
 
-                  <div id="pending-box" class="pending-box hidden"></div>
+                  <!-- Turn & Dice Stage -->
+                  <div class="center-main">
+                    <div id="turn-banner" class="turn-banner">准备开局</div>
 
-                  <div id="action-controls" class="action-controls"></div>
-                </div>
+                    <div id="dice-stage" class="dice-stage">
+                      <div id="die-1" class="die" data-val="6"></div>
+                      <div id="die-2" class="die" data-val="6"></div>
+                    </div>
 
-                <!-- Latest Event Strip -->
-                <div id="center-ticker" class="center-ticker">欢迎来到锦绣商道，祝各位大亨财源广进！</div>
+                    <div id="pending-box" class="pending-box hidden"></div>
 
-                <!-- Floating Event Card Popup -->
-                <div id="event-card-toast" class="event-card-toast hidden">
-                  <div class="ec-deck" id="ec-deck">机会卡</div>
-                  <div class="ec-title" id="ec-title"></div>
-                  <div class="ec-text" id="ec-text"></div>
-                </div>
+                    <div id="action-controls" class="action-controls"></div>
+                  </div>
 
-                <!-- Waiting Overlay -->
-                <div id="waiting-overlay" class="board-overlay hidden">
-                  <h2 class="ov-title">等待玩家入座</h2>
-                  <p id="ov-room-info" class="ov-sub">房号：------</p>
-                  <div id="ov-seats-list" class="ov-seats-list"></div>
-                  <div class="ov-actions">
-                    <button id="btn-ov-copy" class="btn btn-subtle" type="button">复制邀请链接</button>
-                    <button id="btn-ov-fill" class="btn btn-gold" type="button">AI 一键补位</button>
-                    <button id="btn-ov-start" class="btn btn-primary" type="button">开始游戏</button>
+                  <!-- Latest Event Strip -->
+                  <div id="center-ticker" class="center-ticker">欢迎来到锦绣商道，祝各位大亨财源广进！</div>
+
+                  <!-- Floating Event Card Popup -->
+                  <div id="event-card-toast" class="event-card-toast hidden">
+                    <div class="ec-deck" id="ec-deck">机会卡</div>
+                    <div class="ec-title" id="ec-title"></div>
+                    <div class="ec-text" id="ec-text"></div>
+                  </div>
+
+                  <!-- Waiting Overlay -->
+                  <div id="waiting-overlay" class="board-overlay hidden">
+                    <h2 class="ov-title">等待玩家入座</h2>
+                    <p id="ov-room-info" class="ov-sub">房号：------</p>
+                    <div id="ov-seats-list" class="ov-seats-list"></div>
+                    <div class="ov-actions">
+                      <button id="btn-ov-copy" class="btn btn-subtle" type="button">复制邀请链接</button>
+                      <button id="btn-ov-fill" class="btn btn-gold" type="button">AI 一键补位</button>
+                      <button id="btn-ov-start" class="btn btn-primary" type="button">开始游戏</button>
+                    </div>
+                  </div>
+
+                  <!-- Game Over Overlay -->
+                  <div id="gameover-overlay" class="board-overlay hidden">
+                    <div class="trophy-icon">🏆</div>
+                    <h2 id="go-title" class="ov-title">大富翁诞生！</h2>
+                    <div id="go-rankings" class="go-rankings"></div>
+                    <div class="ov-actions">
+                      <button id="btn-rematch" class="btn btn-primary" type="button">再来一局</button>
+                      <button id="btn-go-leave" class="btn btn-subtle" type="button">返回大厅</button>
+                    </div>
                   </div>
                 </div>
 
-                <!-- Game Over Overlay -->
-                <div id="gameover-overlay" class="board-overlay hidden">
-                  <div class="trophy-icon">🏆</div>
-                  <h2 id="go-title" class="ov-title">大富翁诞生！</h2>
-                  <div id="go-rankings" class="go-rankings"></div>
-                  <div class="ov-actions">
-                    <button id="btn-rematch" class="btn btn-primary" type="button">再来一局</button>
-                    <button id="btn-go-leave" class="btn btn-subtle" type="button">返回大厅</button>
-                  </div>
-                </div>
+                <!-- Floating Tokens Layer (for smooth step-by-step hopping) -->
+                <div id="tokens-layer" class="tokens-layer"></div>
+                <!-- Floating Cash Delta Layer -->
+                <div id="fx-layer" class="fx-layer"></div>
               </div>
-
-              <!-- Floating Tokens Layer (for smooth step-by-step hopping) -->
-              <div id="tokens-layer" class="tokens-layer"></div>
-              <!-- Floating Cash Delta Layer -->
-              <div id="fx-layer" class="fx-layer"></div>
             </div>
           </div>
 

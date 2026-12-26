@@ -446,6 +446,7 @@ function showEventCardPopup(card) {
 
 // ================= VIEW SWITCHING =================
 function showLobby() {
+  document.body.classList.remove('in-table');
   els.lobbyView.classList.remove('hidden');
   els.tableView.classList.add('hidden');
   els.headerRoomBar.classList.add('hidden');
@@ -453,6 +454,7 @@ function showLobby() {
 }
 
 function showTable() {
+  document.body.classList.add('in-table');
   els.lobbyView.classList.add('hidden');
   els.tableView.classList.remove('hidden');
   els.headerRoomBar.classList.remove('hidden');
