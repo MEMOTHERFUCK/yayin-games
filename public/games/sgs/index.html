@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#10241b" />
+  <title>三国杀 · 群雄逐鹿 — 雅弈 · 游艺厅</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;600;700&family=Noto+Serif+SC:wght@700;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/css/sgs.css" />
+</head>
+<body>
+  <div class="sgs-shell">
+    <!-- Top Header -->
+    <header class="sgs-header">
+      <div class="header-left">
+        <a class="back-hall-link" href="/">← 大厅</a>
+        <div class="sgs-brand">
+          <span class="sgs-seal">杀</span>
+          <span class="sgs-brand-name">三国杀 · 群雄逐鹿</span>
+        </div>
+      </div>
+
+      <div id="header-room-bar" class="header-center hidden">
+        <button id="btn-copy-room" class="room-pill" type="button" title="点击复制邀请链接">
+          <span>房号</span>
+          <strong id="header-room-code">------</strong>
+          <span class="copy-hint">复制</span>
+        </button>
+        <span id="header-mode-tag" class="meta-tag">5人身份局</span>
+        <span id="header-round-tag" class="meta-tag">第 1 轮</span>
+      </div>
+
+      <div class="header-right">
+        <button id="btn-codex" class="btn btn-subtle btn-sm" type="button">武将图鉴</button>
+        <button id="btn-rules" class="icon-btn" type="button" title="规则说明">?</button>
+        <button id="btn-sound" class="icon-btn" type="button" title="音效开关">音</button>
+        <button id="btn-leave" class="btn btn-ghost btn-sm hidden" type="button">退出</button>
+      </div>
+    </header>
+
+    <!-- Lobby View -->
+    <main id="lobby-view" class="sgs-lobby">
+      <div class="sgs-lobby-grid">
+        <section class="lobby-hero">
+          <span class="hero-badge">标准版全套 · 25 经典武将 · 108 张标准牌</span>
+          <h1 class="hero-title">汉风墨玉<br/>群雄逐鹿</h1>
+          <p class="hero-sub">
+            完整收录魏蜀吴群 25 位标准版武将与 108 张全套牌堆，支持 1v1 演武、2v2 排位及 5 人 / 8 人身份局，不足人数 AI 自动补位。
+          </p>
+
+          <div class="hero-art" aria-hidden="true">
+            <svg viewBox="0 0 400 170" xmlns="http://www.w3.org/2000/svg">
+              <defs>
+                <radialGradient id="sgsHeroBg" cx="45%" cy="40%" r="76%">
+                  <stop offset="0%" stop-color="#1e4838"/>
+                  <stop offset="100%" stop-color="#0b1d16"/>
+                </radialGradient>
+                <linearGradient id="sgsGold" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stop-color="#fbe196"/>
+                  <stop offset="100%" stop-color="#b88424"/>
+                </linearGradient>
+              </defs>
+              <rect width="400" height="170" rx="16" fill="url(#sgsHeroBg)"/>
+              <rect x="10" y="10" width="380" height="150" rx="11" fill="none" stroke="url(#sgsGold)" stroke-opacity="0.55" stroke-width="1.8"/>
+              <!-- 4 Faction Seals -->
+              <g transform="translate(26, 26)">
+                <rect x="0" y="0" width="42" height="42" rx="9" fill="#264d84" stroke="#f5d17a" stroke-width="1.4"/>
+                <text x="21" y="28" text-anchor="middle" fill="#fff8e8" font-size="20" font-weight="900">魏</text>
+              </g>
+              <g transform="translate(78, 26)">
+                <rect x="0" y="0" width="42" height="42" rx="9" fill="#a83226" stroke="#f5d17a" stroke-width="1.4"/>
+                <text x="21" y="28" text-anchor="middle" fill="#fff8e8" font-size="20" font-weight="900">蜀</text>
+              </g>
+              <g transform="translate(26, 78)">
+                <rect x="0" y="0" width="42" height="42" rx="9" fill="#1e6b4a" stroke="#f5d17a" stroke-width="1.4"/>
+                <text x="21" y="28" text-anchor="middle" fill="#fff8e8" font-size="20" font-weight="900">吴</text>
+              </g>
+              <g transform="translate(78, 78)">
+                <rect x="0" y="0" width="42" height="42" rx="9" fill="#9a6d1f" stroke="#f5d17a" stroke-width="1.4"/>
+                <text x="21" y="28" text-anchor="middle" fill="#fff8e8" font-size="20" font-weight="900">群</text>
+              </g>
+              <!-- Fanned Cards: 杀 闪 桃 -->
+              <g transform="translate(174, 34) rotate(-10)">
+                <rect x="0" y="0" width="66" height="98" rx="8" fill="#fbf5e8" stroke="#c59c4d" stroke-width="2"/>
+                <text x="12" y="20" fill="#211d18" font-size="13" font-weight="900">♠A</text>
+                <text x="33" y="64" text-anchor="middle" fill="#9c241b" font-size="32" font-weight="900">杀</text>
+              </g>
+              <g transform="translate(238, 28) rotate(2)">
+                <rect x="0" y="0" width="66" height="98" rx="8" fill="#fbf5e8" stroke="#c59c4d" stroke-width="2"/>
+                <text x="12" y="20" fill="#c03126" font-size="13" font-weight="900">♦2</text>
+                <text x="33" y="64" text-anchor="middle" fill="#255d8f" font-size="32" font-weight="900">闪</text>
+              </g>
+              <g transform="translate(302, 34) rotate(12)">
+                <rect x="0" y="0" width="66" height="98" rx="8" fill="#fbf5e8" stroke="#c59c4d" stroke-width="2"/>
+                <text x="12" y="20" fill="#c03126" font-size="13" font-weight="900">♥8</text>
+                <text x="33" y="64" text-anchor="middle" fill="#227a52" font-size="32" font-weight="900">桃</text>
+              </g>
+              <text x="73" y="144" text-anchor="middle" fill="#f5d17a" font-size="11.5" font-weight="700">25 标包名将全收录</text>
+            </svg>
+          </div>
+
+          <ul class="hero-points">
+            <li><span class="dot"></span><span><strong>25 位经典武将</strong>：曹操、刘备、孙权、关羽、诸葛亮、吕布、貂蝉、华佗等全员实装</span></li>
+            <li><span class="dot"></span><span><strong>108 张标准全牌堆</strong>：杀闪桃、无懈/南蛮/万箭/五谷/决斗/乐不思蜀、九大名兵与防具坐骑</span></li>
+            <li><span class="dot"></span><span><strong>四种赛制 + AI 补位</strong>：1v1、2v2、5人/8人身份局，随时单人开局或房号开黑</span></li>
+          </ul>
+        </section>
+
+        <section class="lobby-card">
+          <div id="invite-banner" class="invite-banner hidden">
+            <div>
+              <span class="invite-eyebrow">收到三国杀战局邀请</span>
+              <strong id="invite-code-text">------</strong>
+            </div>
+            <button id="btn-clear-invite" class="link-btn" type="button">取消</button>
+          </div>
+
+          <div class="form-group">
+            <label for="input-nickname">主公名号</label>
+            <div class="row-gap">
+              <input id="input-nickname" type="text" maxlength="14" placeholder="输入你的昵称" />
+              <button id="btn-rand-name" class="btn btn-subtle" type="button">换一个</button>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <span class="field-label">战局模式</span>
+            <div id="mode-seg" class="mode-grid">
+              <button class="mode-btn" type="button" data-val="duel1v1">
+                <strong>1v1 演武</strong>
+                <span>2人单挑</span>
+              </button>
+              <button class="mode-btn" type="button" data-val="team2v2">
+                <strong>2v2 排位</strong>
+                <span>4人组队</span>
+              </button>
+              <button class="mode-btn active" type="button" data-val="id5">
+                <strong>5人身份局</strong>
+                <span>主忠反内</span>
+              </button>
+              <button class="mode-btn" type="button" data-val="id8">
+                <strong>8人军争场</strong>
+                <span>八人混战</span>
+              </button>
+            </div>
+            <p id="mode-desc" class="field-hint">1主 1忠 2反 1内，经典身份博弈。</p>
+          </div>
+
+          <button id="btn-quick-solo" class="btn btn-primary btn-block" type="button">单人开局（AI 自动补满）</button>
+          <button id="btn-create-room" class="btn btn-gold btn-block" type="button">创建好友房（支持 AI 补位）</button>
+
+          <div class="divider"><span>或加入好友战局</span></div>
+
+          <div class="row-gap">
+            <input id="input-room-code" class="room-input" type="text" maxlength="6" placeholder="输入 6 位房号" />
+            <button id="btn-join-room" class="btn btn-jade" type="button">加入</button>
+          </div>
+          <p id="lobby-hint" class="field-hint"></p>
+        </section>
+      </div>
+    </main>
+
+    <!-- Battle Table View -->
+    <main id="table-view" class="sgs-table-view hidden">
+      <div class="sgs-layout">
+        <!-- Main Battlefield -->
+        <section class="battle-main">
+          <!-- Opponents Row -->
+          <div id="opponents-zone" class="opponents-zone"></div>
+
+          <!-- Central Play / Discard / FX Arena -->
+          <div class="battle-arena">
+            <div class="arena-status-row">
+              <span id="phase-pill" class="arena-pill">准备中</span>
+              <span id="deck-pill" class="arena-pill">牌堆 108</span>
+              <span id="discard-pill" class="arena-pill">弃牌 0</span>
+            </div>
+
+            <div class="arena-center">
+              <div id="last-card-stage" class="last-card-stage">
+                <div class="empty-pile-hint">出牌区</div>
+              </div>
+              <div id="wugu-pool" class="wugu-pool hidden"></div>
+            </div>
+
+            <!-- Action & Response Bar -->
+            <div id="prompt-bar" class="prompt-bar">
+              <div id="prompt-text" class="prompt-text">等待战局开始…</div>
+              <div id="prompt-actions" class="prompt-actions"></div>
+            </div>
+
+            <!-- FX Calligraphy Stamp Layer -->
+            <div id="fx-stamp-layer" class="fx-stamp-layer"></div>
+
+            <!-- Waiting Overlay -->
+            <div id="waiting-overlay" class="arena-overlay hidden">
+              <h2 class="ov-title">点将台 · 等待入座</h2>
+              <p id="ov-room-info" class="ov-sub">房号：------</p>
+              <div id="ov-seats-list" class="ov-seats-list"></div>
+              <div class="ov-actions">
+                <button id="btn-ov-copy" class="btn btn-subtle" type="button">复制邀请链接</button>
+                <button id="btn-ov-fill" class="btn btn-gold" type="button">AI 一键补位</button>
+                <button id="btn-ov-start" class="btn btn-primary" type="button">开战点将</button>
+              </div>
+            </div>
+
+            <!-- Hero Picker Overlay -->
+            <div id="hero-pick-overlay" class="arena-overlay hidden">
+              <h2 class="ov-title">请主公点选出战武将</h2>
+              <p id="pick-role-hint" class="ov-sub"></p>
+              <div id="hero-pick-grid" class="hero-pick-grid"></div>
+            </div>
+
+            <!-- Victory Overlay -->
+            <div id="gameover-overlay" class="arena-overlay hidden">
+              <div class="trophy-seal">胜</div>
+              <h2 id="go-title" class="ov-title">战局已定</h2>
+              <p id="go-sub" class="ov-sub"></p>
+              <div id="go-summary" class="go-summary"></div>
+              <div class="ov-actions">
+                <button id="btn-rematch" class="btn btn-primary" type="button">再战一局</button>
+                <button id="btn-go-leave" class="btn btn-subtle" type="button">返回大厅</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Bottom Self Command Dock -->
+          <section id="self-dock" class="self-dock">
+            <div id="self-hero-panel" class="self-hero-panel"></div>
+            <div class="hand-panel">
+              <div class="hand-head">
+                <span id="hand-count-label">手牌 (0)</span>
+                <div id="self-skills-bar" class="self-skills-bar"></div>
+              </div>
+              <div id="hand-fan" class="hand-fan"></div>
+            </div>
+          </section>
+
+          <!-- Full Battlefield Trajectory & Flying Card FX Layer -->
+          <div id="battle-fx-stage" class="battle-fx-stage" aria-hidden="true">
+            <svg id="battle-fx-svg" class="battle-fx-svg"></svg>
+          </div>
+        </section>
+
+        <!-- Right Log & Chat Panel -->
+        <aside class="sgs-side">
+          <div class="side-tabs">
+            <button class="side-tab active" type="button" data-tab="log">战报</button>
+            <button class="side-tab" type="button" data-tab="chat">军帐聊天</button>
+          </div>
+          <div id="tab-log" class="side-body active">
+            <div id="battle-log" class="battle-log"></div>
+          </div>
+          <div id="tab-chat" class="side-body">
+            <div id="chat-messages" class="chat-messages"></div>
+            <div class="quick-phrases">
+              <button class="phrase-chip" type="button" data-phrase="杀！接招吧！">杀！接招吧</button>
+              <button class="phrase-chip" type="button" data-phrase="主公别打我，我是忠臣！">我是忠臣</button>
+              <button class="phrase-chip" type="button" data-phrase="顺手牵羊真香">顺手真香</button>
+              <button class="phrase-chip" type="button" data-phrase="救命啊谁有桃！">谁有桃！</button>
+            </div>
+            <form id="chat-form" class="chat-form">
+              <input id="chat-input" type="text" maxlength="120" placeholder="发送战局消息…" />
+              <button class="btn btn-jade btn-sm" type="submit">发送</button>
+            </form>
+          </div>
+        </aside>
+      </div>
+    </main>
+  </div>
+
+  <!-- 25 Generals Codex Modal -->
+  <div id="codex-modal" class="modal-backdrop hidden">
+    <div class="modal-card modal-lg">
+      <div class="modal-header">
+        <h2>标准版 25 武将图鉴</h2>
+        <button id="btn-close-codex" class="icon-btn" type="button">✕</button>
+      </div>
+      <div class="codex-filters">
+        <button class="codex-tab active" type="button" data-faction="all">全部 (25)</button>
+        <button class="codex-tab" type="button" data-faction="wei">魏 (7)</button>
+        <button class="codex-tab" type="button" data-faction="shu">蜀 (7)</button>
+        <button class="codex-tab" type="button" data-faction="wu">吴 (8)</button>
+        <button class="codex-tab" type="button" data-faction="qun">群 (3)</button>
+      </div>
+      <div id="codex-grid" class="modal-body codex-grid"></div>
+    </div>
+  </div>
+
+  <!-- Rules Modal -->
+  <div id="rules-modal" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2>三国杀 · 标准版规则</h2>
+        <button id="btn-close-rules" class="icon-btn" type="button">✕</button>
+      </div>
+      <div class="modal-body rules-text">
+        <h3>出牌操作</h3>
+        <ul>
+          <li><strong>使用手牌</strong>：点击手牌选中（需要目标的牌会高亮可指定武将），点击目标武将卡片或「确认出牌」即可打出。</li>
+          <li><strong>主动技能 / 转化技</strong>：手牌区上方展示你的武将技能按钮，如【制衡】【仁德】【苦肉】【武圣】【龙胆】【奇袭】【国色】等，点击即可发动或切换转化模式。</li>
+          <li><strong>响应窗口</strong>：当被【杀】、【南蛮】、【万箭】、【决斗】或有人濒死求【桃】/【无懈可击】时，中央提示条会亮起，点选对应手牌即可响应，或点「放弃」。</li>
+        </ul>
+        <h3>胜负条件</h3>
+        <ul>
+          <li><strong>1v1 / 2v2</strong>：击败敌方全部武将即胜。</li>
+          <li><strong>5人 / 8人身份局</strong>：主公/忠臣消灭全部反贼和内奸获胜；反贼击杀主公获胜；内奸需先除尽反贼与忠臣，最后单挑击败主公获胜。</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast-container" class="toast-container"></div>
+
+  <script type="module" src="/js/sgs-app.js"></script>
+</body>
+</html>

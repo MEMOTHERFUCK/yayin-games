@@ -25,6 +25,7 @@ import { createDdzManager } from './server/ddz-server.js';
 import { createTankManager } from './server/tank-server.js';
 import { createMonopolyManager } from './server/monopoly-server.js';
 import { createXqManager } from './server/xiangqi-server.js';
+import { createSgsManager } from './server/sgs-server.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -69,6 +70,7 @@ const tankRooms = new Map();
 /** @type {Map<string, any>} */
 const monoRooms = new Map();
 const xqRooms = new Map();
+const sgsRooms = new Map();
 
 function sanitizeText(input, maxLen) {
   if (typeof input !== 'string') return '';
@@ -87,7 +89,7 @@ function generateRoomCode() {
     for (let i = 0; i < ROOM_CODE_LENGTH; i += 1) {
       code += ROOM_CODE_ALPHABET[bytes[i] % ROOM_CODE_ALPHABET.length];
     }
-    if (!rooms.has(code) && !mjRooms.has(code) && !hexRooms.has(code) && !dgRooms.has(code) && !zjhRooms.has(code) && !ddzRooms.has(code) && !tankRooms.has(code) && !monoRooms.has(code) && !xqRooms.has(code)) return code;
+    if (!rooms.has(code) && !mjRooms.has(code) && !hexRooms.has(code) && !dgRooms.has(code) && !zjhRooms.has(code) && !ddzRooms.has(code) && !tankRooms.has(code) && !monoRooms.has(code) && !xqRooms.has(code) && !sgsRooms.has(code)) return code;
   }
   return crypto.randomBytes(4).toString('hex').toUpperCase().slice(0, ROOM_CODE_LENGTH);
 }
@@ -577,7 +579,7 @@ function getOrCreateSseClient(token) {
 app.get('/api/health', (_req, res) => {
   res.json({
     status: 'ok',
-    activeRooms: rooms.size + mjRooms.size + hexRooms.size + dgRooms.size + zjhRooms.size + ddzRooms.size + tankRooms.size + monoRooms.size + xqRooms.size,
+    activeRooms: rooms.size + mjRooms.size + hexRooms.size + dgRooms.size + zjhRooms.size + ddzRooms.size + tankRooms.size + monoRooms.size + xqRooms.size + sgsRooms.size,
     uptimeSec: Math.floor(process.uptime()),
   });
 });
@@ -606,7 +608,9 @@ app.get('/api/games/stats', (_req, res) => {
   if (monoStats.rooms > 0) stats.monopoly = monoStats;
   const xqStats = xqManager.getOnlineStats();
   if (xqStats.rooms > 0) stats.xiangqi = xqStats;
-  res.json({ stats, totalRooms: rooms.size + mjRooms.size + hexRooms.size + dgRooms.size + zjhRooms.size + ddzRooms.size + tankRooms.size + monoRooms.size + xqRooms.size });
+  const sgsStats = sgsManager.getOnlineStats();
+  if (sgsStats.rooms > 0) stats.sgs = sgsStats;
+  res.json({ stats, totalRooms: rooms.size + mjRooms.size + hexRooms.size + dgRooms.size + zjhRooms.size + ddzRooms.size + tankRooms.size + monoRooms.size + xqRooms.size + sgsRooms.size });
 });
 
 app.get('/api/rooms/:code', (req, res) => {
@@ -627,6 +631,8 @@ app.get('/api/rooms/:code', (req, res) => {
   if (monoSummary) return res.json(monoSummary);
   const xqSummary = xqManager.getRoomSummary(code);
   if (xqSummary) return res.json(xqSummary);
+  const sgsSummary = sgsManager.getRoomSummary(code);
+  if (sgsSummary) return res.json(sgsSummary);
   const room = rooms.get(code);
   if (!room) {
     return res.status(404).json({ exists: false, message: '未找到该房间，请核对六位房号' });
@@ -707,6 +713,8 @@ app.get('/api/events', (req, res) => {
     monopolyManager.pushSseReconnect(monoRooms.get(client.roomCode), client);
   } else if (client.roomCode && xqRooms.has(client.roomCode)) {
     xqManager.pushSseReconnect(xqRooms.get(client.roomCode), client);
+  } else if (client.roomCode && sgsRooms.has(client.roomCode)) {
+    sgsManager.pushSseReconnect(sgsRooms.get(client.roomCode), client);
   }
 
   client.keepaliveTimer = setInterval(() => {
@@ -745,6 +753,8 @@ app.get('/api/events', (req, res) => {
         monopolyManager.detachClient(snapshot, { voluntary: false });
       } else if (snapshot.roomCode && xqRooms.has(snapshot.roomCode)) {
         xqManager.detachClient(snapshot, { voluntary: false });
+      } else if (snapshot.roomCode && sgsRooms.has(snapshot.roomCode)) {
+        sgsManager.detachClient(snapshot, { voluntary: false });
       } else {
         detachClientFromRoom(snapshot, { voluntary: false });
       }
@@ -795,6 +805,8 @@ app.get('/', (req, res, next) => {
               ? 'monopoly'
             : xqRooms.has(code)
               ? 'xiangqi'
+            : sgsRooms.has(code)
+              ? 'sgs'
               : (rooms.get(code)?.gameType || 'gomoku');
     return res.redirect(302, `/games/${gameType}/?room=${encodeURIComponent(code)}`);
   }
@@ -828,6 +840,9 @@ app.use((req, res, next) => {
   }
   if (req.method === 'GET' && req.path === '/games/xiangqi') {
     return res.redirect(301, '/games/xiangqi/');
+  }
+  if (req.method === 'GET' && req.path === '/games/sgs') {
+    return res.redirect(301, '/games/sgs/');
   }
   return next();
 });
@@ -904,6 +919,14 @@ app.get('/games/xiangqi/', (_req, res) => {
 
 app.get('/games/xiangqi/{*splat}', (_req, res) => {
   res.sendFile(path.join(__dirname, 'public', 'games', 'xiangqi', 'index.html'));
+});
+
+app.get('/games/sgs/', (_req, res) => {
+  res.sendFile(path.join(__dirname, 'public', 'games', 'sgs', 'index.html'));
+});
+
+app.get('/games/sgs/{*splat}', (_req, res) => {
+  res.sendFile(path.join(__dirname, 'public', 'games', 'sgs', 'index.html'));
 });
 
 app.get('/{*splat}', (_req, res) => {
@@ -1001,6 +1024,16 @@ const xqManager = createXqManager({
   isClientConnected,
 });
 
+const sgsManager = createSgsManager({
+  roomsMap: sgsRooms,
+  generateRoomCode,
+  sanitizeText,
+  normalizeRoomCode,
+  replyDirect,
+  sendToClient,
+  isClientConnected,
+});
+
 wss.on('connection', (ws) => {
   const client = {
     ws,
@@ -1052,6 +1085,8 @@ wss.on('connection', (ws) => {
       monopolyManager.detachClient(client, { voluntary: false });
     } else if (client.roomCode && xqRooms.has(client.roomCode)) {
       xqManager.detachClient(client, { voluntary: false });
+    } else if (client.roomCode && sgsRooms.has(client.roomCode)) {
+      sgsManager.detachClient(client, { voluntary: false });
     } else {
       detachClientFromRoom(client, { voluntary: false });
     }
@@ -1074,6 +1109,8 @@ wss.on('connection', (ws) => {
       monopolyManager.detachClient(client, { voluntary: false });
     } else if (client.roomCode && xqRooms.has(client.roomCode)) {
       xqManager.detachClient(client, { voluntary: false });
+    } else if (client.roomCode && sgsRooms.has(client.roomCode)) {
+      sgsManager.detachClient(client, { voluntary: false });
     } else {
       detachClientFromRoom(client, { voluntary: false });
     }
@@ -1120,6 +1157,11 @@ function handleClientMessage(client, msg) {
 
   if (msg.type.startsWith('mono_')) {
     monopolyManager.handleMessage(client, msg);
+    return;
+  }
+
+  if (msg.type.startsWith('sgs_')) {
+    sgsManager.handleMessage(client, msg);
     return;
   }
 
@@ -1457,6 +1499,7 @@ const cleanupInterval = setInterval(() => {
   tankManager.cleanupExpired();
   monopolyManager.cleanupExpired();
   xqManager.cleanupExpired();
+  sgsManager.cleanupExpired();
 }, 60_000);
 
 server.on('close', () => {

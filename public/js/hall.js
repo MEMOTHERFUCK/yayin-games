@@ -351,6 +351,46 @@ function buildGameArtworkSvg(artId) {
       </svg>`;
   }
 
+  if (artId === 'sgs') {
+    return `
+      <svg viewBox="0 0 360 150" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid slice">
+        <defs>
+          <radialGradient id="sgsHallBg" cx="45%" cy="40%" r="78%">
+            <stop offset="0%" stop-color="#1e4938"/>
+            <stop offset="100%" stop-color="#0b1d15"/>
+          </radialGradient>
+        </defs>
+        <rect width="360" height="150" fill="url(#sgsHallBg)"/>
+        <rect x="12" y="10" width="336" height="130" rx="12" fill="none" stroke="#f5d17a" stroke-opacity="0.52" stroke-width="1.8"/>
+        <g transform="translate(26,26)">
+          <rect x="0" y="0" width="36" height="36" rx="8" fill="#264d84" stroke="#f5d17a" stroke-width="1.2"/>
+          <text x="18" y="24" text-anchor="middle" fill="#fff8ea" font-size="17" font-weight="900">魏</text>
+          <rect x="44" y="0" width="36" height="36" rx="8" fill="#a83226" stroke="#f5d17a" stroke-width="1.2"/>
+          <text x="62" y="24" text-anchor="middle" fill="#fff8ea" font-size="17" font-weight="900">蜀</text>
+          <rect x="0" y="44" width="36" height="36" rx="8" fill="#1e6b4a" stroke="#f5d17a" stroke-width="1.2"/>
+          <text x="18" y="68" text-anchor="middle" fill="#fff8ea" font-size="17" font-weight="900">吴</text>
+          <rect x="44" y="44" width="36" height="36" rx="8" fill="#9a6d1f" stroke="#f5d17a" stroke-width="1.2"/>
+          <text x="62" y="68" text-anchor="middle" fill="#fff8ea" font-size="17" font-weight="900">群</text>
+        </g>
+        <g transform="translate(148,28) rotate(-8)">
+          <rect x="0" y="0" width="58" height="86" rx="7" fill="#fbf5e8" stroke="#c59c4d" stroke-width="1.8"/>
+          <text x="10" y="17" fill="#211d18" font-size="11" font-weight="900">♠A</text>
+          <text x="29" y="56" text-anchor="middle" fill="#9c241b" font-size="28" font-weight="900">杀</text>
+        </g>
+        <g transform="translate(206,24) rotate(2)">
+          <rect x="0" y="0" width="58" height="86" rx="7" fill="#fbf5e8" stroke="#c59c4d" stroke-width="1.8"/>
+          <text x="10" y="17" fill="#c03126" font-size="11" font-weight="900">♦2</text>
+          <text x="29" y="56" text-anchor="middle" fill="#255d8f" font-size="28" font-weight="900">闪</text>
+        </g>
+        <g transform="translate(264,28) rotate(10)">
+          <rect x="0" y="0" width="58" height="86" rx="7" fill="#fbf5e8" stroke="#c59c4d" stroke-width="1.8"/>
+          <text x="10" y="17" fill="#c03126" font-size="11" font-weight="900">♥8</text>
+          <text x="29" y="56" text-anchor="middle" fill="#227a52" font-size="28" font-weight="900">桃</text>
+        </g>
+        <text x="66" y="128" text-anchor="middle" fill="#f7d983" font-size="11" font-weight="700">25 标包名将</text>
+      </svg>`;
+  }
+
   // doudizhu (bamboo-jade felt table with 王炸 + 2 fan)
   return `
     <svg viewBox="0 0 360 150" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid slice">

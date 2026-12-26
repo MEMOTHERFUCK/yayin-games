@@ -242,6 +242,25 @@ export const GAMES = [
     supportsOnline: true,
     supportsLocal: true,
   },
+  {
+    id: 'sgs',
+    name: '三国杀 · 群雄逐鹿',
+    shortName: '三国杀',
+    category: 'card',
+    categoryLabel: '牌类对决',
+    status: 'playable',
+    featured: false,
+    players: '2–8人联机 · AI补位',
+    duration: '8–20 分钟',
+    tags: ['25标准武将', '108全牌堆', '身份局/1v1/2v2', 'AI机器人补位'],
+    description: '经典标准版全套三国杀，收录魏蜀吴群 25 位名将与 108 张完整标准牌堆，支持 1v1、2v2、5人/8人身份局及 AI 补位。',
+    route: '/games/sgs/',
+    seal: '杀',
+    sealColor: '#a83226',
+    art: 'sgs',
+    supportsOnline: true,
+    supportsLocal: true,
+  },
 ];
 
 export function getGameById(id) {
